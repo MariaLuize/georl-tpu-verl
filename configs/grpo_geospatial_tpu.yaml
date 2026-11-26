@@ -1,0 +1,83 @@
+# GeoRL-TPU: VeRL GRPO Configuration for Cloud TPUs
+# Trainer backend: TorchTitan (FSDP2 / DTensor native PyTorch on TPU)
+# Rollout sampler: vLLM-TorchTPU (Pallas kernels + tpu-sync weight transfer)
+# Entry point:     python3 -m verl.trainer.main_ppo (see scripts/run_grpo_tpu.sh)
+
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+  norm_adv_by_std_in_grpo: true
+
+data:
+  train_files: data/train.parquet
+  val_files: data/val.parquet
+  train_batch_size: 16
+  val_batch_size: 20
+  max_prompt_length: 512
+  max_response_length: 1024
+  filter_overlong_prompts: true
+  truncation: error
+
+actor_rollout_ref:
+  hybrid_engine: true
+  model:
+    # Supported 1.5B-4B open-weight models for Cloud TPU v5p-8 / v5e-8 / v6e-4:
+    #   - Qwen/Qwen2.5-Coder-3B-Instruct (recommended default)
+    #   - Qwen/Qwen2.5-1.5B-Instruct
+    #   - Qwen/Qwen3-4B
+    path: Qwen/Qwen2.5-Coder-3B-Instruct
+    engine: torchtitan
+    use_remove_padding: true
+    enable_gradient_checkpointing: true
+  actor:
+    strategy: torchtitan
+    optim:
+      lr: 1.0e-6
+      lr_warmup_steps_ratio: 0.05
+      weight_decay: 0.01
+    ppo_mini_batch_size: 16
+    ppo_micro_batch_size_per_gpu: 4
+    use_kl_loss: true
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    entropy_coeff: 0.0
+    grad_clip: 1.0
+    torchtitan:
+      data_parallel_shard_size: 4
+      tensor_parallel_size: 1
+      context_parallel_size: 1
+      compile: true
+  rollout:
+    name: vllm
+    n: 8                         # GRPO group size G=8 completions per prompt
+    temperature: 0.8
+    top_p: 0.95
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.65
+    log_prob_micro_batch_size_per_gpu: 8
+    max_num_batched_tokens: 8192
+    enforce_eager: false
+  ref:
+    log_prob_micro_batch_size_per_gpu: 8
+
+reward_model:
+  enable: false                  # Verifiable rule/execution reward only (no neural RM)
+
+custom_reward_function:
+  path: src/reward_geo.py
+  name: compute_score
+
+trainer:
+  device: tpu
+  project_name: georl-tpu-verl
+  experiment_name: qwen25_coder_3b_grpo_geospatial
+  logger:
+    - console
+    - wandb
+  nnodes: 1
+  n_gpus_per_node: 4             # Number of TPU chips on host (e.g., 4 for v5p-8/v6e-4, 8 for v5e-8)
+  total_epochs: 15
+  save_freq: 5
+  test_freq: 5
+  val_before_train: true
+  default_local_dir: results/checkpoints

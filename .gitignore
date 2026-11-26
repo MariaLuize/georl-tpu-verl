@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Checkpoints & large training logs
+checkpoints/
+wandb/
+*.ckpt
+*.safetensors
+*.bin
+results/*.jsonl
+results/*.png
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
