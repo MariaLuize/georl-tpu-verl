@@ -19,14 +19,13 @@ data:
   truncation: error
 
 actor_rollout_ref:
-  hybrid_engine: true
+  hybrid_engine: false           # TPU requires separate trainer & rollout slices (colocate=False)
   model:
-    # Supported 1.5B-4B open-weight models for Cloud TPU v5p-8 / v5e-8 / v6e-4:
-    #   - Qwen/Qwen2.5-Coder-3B-Instruct (recommended default)
-    #   - Qwen/Qwen2.5-1.5B-Instruct
+    # Supported 1.5B-4B open-weight models for Cloud TPU v6e:
+    #   - Qwen/Qwen2.5-Coder-1.5B-Instruct (2x v6e-1 slices)
+    #   - Qwen/Qwen2.5-Coder-3B-Instruct (2x v6e-4 slices)
     #   - Qwen/Qwen3-4B
     path: Qwen/Qwen2.5-Coder-3B-Instruct
-    engine: torchtitan
     use_remove_padding: true
     enable_gradient_checkpointing: true
   actor:

@@ -21,8 +21,9 @@ else
 fi
 
 # Configurable hyperparameters (override via env vars)
-MODEL_PATH="${MODEL_PATH:-Qwen/Qwen2.5-Coder-3B-Instruct}"
-EXPERIMENT_NAME="${EXPERIMENT_NAME:-qwen25_coder_3b_grpo_geospatial}"
+# Note: torchtitan_tpu supports Qwen3 flavors: 0.6B, 1.7B, 4B, 8B, 14B, 32B
+MODEL_PATH="${MODEL_PATH:-Qwen/Qwen3-1.7B}"
+EXPERIMENT_NAME="${EXPERIMENT_NAME:-qwen3_1_7b_grpo_geospatial}"
 TRAIN_FILE="${TRAIN_FILE:-${REPO_ROOT}/data/train.parquet}"
 VAL_FILE="${VAL_FILE:-${REPO_ROOT}/data/val.parquet}"
 REWARD_PATH="${REWARD_PATH:-${REPO_ROOT}/src/reward_geo.py}"
@@ -44,6 +45,11 @@ DRY_RUN="${DRY_RUN:-0}"
 
 # Ensure geospatial reward sandbox uses deterministic single-threaded BLAS & offline PROJ
 export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
+export RAY_ADDRESS="${RAY_ADDRESS:-auto}"
+export VERL_PLATFORM="${VERL_PLATFORM:-tpu}"
+export PJRT_DEVICE="${PJRT_DEVICE:-TPU}"
+export VERL_USE_EXTERNAL_MODULES="${VERL_USE_EXTERNAL_MODULES:-verl_hardware_plugin}"
+export VERL_LOGGING_LEVEL="${VERL_LOGGING_LEVEL:-INFO}"
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export PROJ_NETWORK=OFF
@@ -63,6 +69,7 @@ fi
 # Build VeRL TPU GRPO invocation (compatible with VeRL examples/tpu/grpo & verl.trainer.main_ppo)
 CMD=(
     "${PYTHON_BIN}" -m verl.trainer.main_ppo
+    "model_engine=torchtitan"
     "algorithm.adv_estimator=grpo"
     "algorithm.use_kl_in_reward=False"
     "data.train_files=${TRAIN_FILE}"
@@ -73,7 +80,6 @@ CMD=(
     "data.filter_overlong_prompts=True"
     "data.truncation=error"
     "actor_rollout_ref.model.path=${MODEL_PATH}"
-    "actor_rollout_ref.model.engine=torchtitan"
     "actor_rollout_ref.model.use_remove_padding=True"
     "actor_rollout_ref.model.enable_gradient_checkpointing=True"
     "actor_rollout_ref.actor.strategy=torchtitan"
@@ -85,7 +91,9 @@ CMD=(
     "actor_rollout_ref.actor.kl_loss_type=low_var_kl"
     "actor_rollout_ref.actor.torchtitan.data_parallel_shard_size=${TPU_CHIPS}"
     "actor_rollout_ref.actor.torchtitan.tensor_parallel_size=1"
+    "actor_rollout_ref.hybrid_engine=False"
     "actor_rollout_ref.rollout.name=vllm"
+    "actor_rollout_ref.rollout.checkpoint_engine.backend=${WEIGHT_SYNC_BACKEND:-ray-plasma-store}"
     "actor_rollout_ref.rollout.n=${GROUP_SIZE}"
     "actor_rollout_ref.rollout.temperature=0.8"
     "actor_rollout_ref.rollout.top_p=0.95"

@@ -56,24 +56,51 @@ def _make_hf_generator(model_path: str, max_tokens: int, temperature: float) -> 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    device = None
+    try:
+        import torch_tpu  # noqa: F401
+
+        device = torch.device("tpu")
+        _ = torch.zeros(1, device=device)
+    except Exception:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
     tokenizer = AutoTokenizer.from_pretrained(model_path)
-    model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype="auto", device_map="auto")
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+
+    dtype = torch.bfloat16 if device.type in ("tpu", "cuda") else torch.float32
+    model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=dtype).to(device)
+    model.eval()
     do_sample = temperature > 0.0
 
     def generate(messages: list[dict[str, str]]) -> str:
         prompt_text = tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True
         )
-        inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
+        ends_with_think = prompt_text.rstrip().endswith("<think>")
+        inputs = tokenizer(prompt_text, return_tensors="pt").to(device)
+        gen_kwargs: dict[str, Any] = {
+            "max_new_tokens": max_tokens,
+            "do_sample": do_sample,
+            "temperature": temperature if do_sample else None,
+            "pad_token_id": tokenizer.pad_token_id,
+            "eos_token_id": tokenizer.eos_token_id,
+            "use_cache": True,
+        }
         with torch.no_grad():
-            out = model.generate(
-                **inputs,
-                max_new_tokens=max_tokens,
-                do_sample=do_sample,
-                temperature=temperature if do_sample else None,
-            )
+            if device.type in ("tpu", "cuda"):
+                try:
+                    out = model.generate(**inputs, cache_implementation="static", **gen_kwargs)
+                except Exception:
+                    out = model.generate(**inputs, **gen_kwargs)
+            else:
+                out = model.generate(**inputs, **gen_kwargs)
         gen_ids = out[0][inputs["input_ids"].shape[1] :]
-        return tokenizer.decode(gen_ids, skip_special_tokens=True)
+        text = tokenizer.decode(gen_ids, skip_special_tokens=True)
+        if ends_with_think and not text.lstrip().startswith("<think>"):
+            text = "<think>\n" + text
+        return text
 
     return generate
 
@@ -278,12 +305,17 @@ def main() -> None:
         base_gen = _build_gen(args.base_model, args.base_url)
         base_completions = [base_gen(list(row["prompt"])) for _, row in df.iterrows()]
         base_label = args.base_model
+        del base_gen
+        import gc
+        gc.collect()
 
         tuned_completions = None
         tuned_label = args.tuned_model
         if args.tuned_model:
             tuned_gen = _build_gen(args.tuned_model, args.tuned_url)
             tuned_completions = [tuned_gen(list(row["prompt"])) for _, row in df.iterrows()]
+            del tuned_gen
+            gc.collect()
 
     base_res = evaluate_predictions(df, base_completions, label=base_label)
     tuned_res = (

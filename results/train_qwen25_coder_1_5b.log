@@ -1,0 +1,440 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796061176.467923  180544 pjrt_api.cc:119] GetPjrtApi was found for TPU at /home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/libtpu/libtpu.so
+I0000 00:00:1796061177.380941  180544 device_rt.cc:166] PjRt runtime initialization deferred for tpu
+Successfully renamed PrivateUse1 backend to 'tpu'. Device: device(type='tpu')
+Registered Python module for 'tpu'.
+Device type: tpu, Device index: default
+Initializing TPU distributed runtime
+I0000 00:00:1796061177.383744  180544 libtpu_version.cc:63] Setting libtpu version to: 0.0.50
+I0000 00:00:1796061179.137257  180544 pjrt_api.cc:168] The PJRT plugin has PJRT API version 0.116. The framework PJRT API version is 0.116.
+I0000 00:00:1796061180.308892  180544 pjrt_c_api_client.cc:187] PjRtCApiClient created.
+[GeoRL-TPU] Device: tpu | Model: Qwen/Qwen2.5-Coder-1.5B-Instruct | enable_thinking=True | static_cache=True | max_new_tokens=512
+I0000 00:00:1796061180.325778  180762 compilation_cache_utils.cc:218] Tier-3 compilation cache root directory: 
+I0000 00:00:1796061180.325798  180762 tier2_compilation_cache.cc:80] Tier-2 compilation cache is disabled for world size 1.
+I0000 00:00:1796061180.325800  180762 tier3_compilation_cache.cc:50] Backup compilation for tier-3 cache read is disabled as tier-3 cache is disabled.
+[GeoRL-TPU] Loaded 80 train / 20 val tasks
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 10198.66it/s]
+[GeoRL-TPU] Loading frozen reference model (kl_coef=0.01)...
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 10126.83it/s]
+[GeoRL-TPU] Running baseline validation (step 0, samples=20)...
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/torch/_inductor/codecache.py:1714: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  yield pickle.loads(content), content, True
+  [VAL 1/20] task=ras_nbr_mean_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=512 (81.6s)
+  [SAMPLE COMPLETION] ends_with_think=False | errors=['Missing or empty <think>...</think> reasoning block.']
+  [SAMPLE TEXT] Let's solve this problem step-by-step:\n\n1. **Extract the necessary data**: We need to extract the 'nir', 'swir', and 'nodata' from the given dictionary.\n2. **Filter out invalid pixels**: We need to filter out the pixels where 'nir' or 'swir' is equal to 'nodata' or zero.\n3. **Compute the NBR for valid pixels**: For each valid pixel, we compute the NBR using the formula `(nir - swir) / (nir + swir)`.\n4. **Calculate the mean of the valid NBRs**: Finally, we calculate the mean of the computed NBRs.\n\nHere's the Python code to achieve this:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extr
+  [VAL 2/20] task=vec_fix_invalid_gdf_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=468 (6.2s)
+  [VAL 3/20] task=vec_dissolve_region_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=389 (4.1s)
+  [VAL 4/20] task=crs_point_buffer_ha_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=386 (3.2s)
+  [VAL 5/20] task=crs_line_length_km_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=397 (4.8s)
+  [VAL 6/20] task=sql_buffer_transform score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (3.6s)
+  [VAL 7/20] task=crs_area_ha_04 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=421 (4.0s)
+  [VAL 8/20] task=vec_fix_invalid_gdf_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=468 (2.7s)
+  [VAL 9/20] task=ras_ndvi_array_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=429 (7.7s)
+  [VAL 10/20] task=crs_point_buffer_ha_02 score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=287 (1.9s)
+  [VAL 11/20] task=crs_line_length_km_03 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=419 (2.5s)
+  [VAL 12/20] task=vec_dissolve_region_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=389 (2.3s)
+  [VAL 13/20] task=ras_rio_window_ndvi_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (24.6s)
+  [VAL 14/20] task=sql_line_length_km score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (3.9s)
+  [VAL 15/20] task=ras_ndvi_array_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=429 (2.8s)
+  [VAL 16/20] task=ras_rio_window_ndvi_03 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=455 (2.9s)
+  [VAL 17/20] task=crs_gdf_area_col_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=271 (2.2s)
+  [VAL 18/20] task=vec_dissolve_region_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=389 (2.6s)
+  [VAL 19/20] task=vec_fix_invalid_gdf_05 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=468 (2.9s)
+  [VAL 20/20] task=ras_ndvi_veg_frac_01 score=0.50 (fmt=0.0, syn=0.2, exe=0.3, cor=0.0) toks=512 (3.9s)
+[VAL step=0] {"val_count": 20, "val_pass_at_1": 0.0, "val_mean_reward": 0.485, "val_format": 0.0, "val_syntax_api": 0.19, "val_execution": 0.135, "val_correctness": 0.16, "val_elapsed_s": 170.5, "phase": "val", "epoch": 0, "step": 0}
+  [ROLLOUT e=1 s=1 p=1/4] task=crs_gdf_area_col_04 rewards=[0.2, 0.2, 0.0, 0.9] (208.4s)
+  [TRAIN SAMPLE] ends_with_think=False | score=0.20 | errors=['Missing or empty <think>...</think> reasoning block.', 'Execution failed (AttributeError): \'numpy.ndarray\' object has no attribute \'to_crs\'\nTraceback (most recent call last):\n  File "/home/marialuize/georl-tpu-verl/src/sandbox.py", line 700, in _worker_main\n    result = solve_fn(data_arg)\n             ^^^^^^^^^^^^^^^^^^\n  File "<candidate>", line 25, in solve\n  File "/home/marialuize/georl-tpu-verl/src/sandbox.py", line 609, in wrapped_gs_to_crs\n    return orig_gs_to_crs(self, crs=crs, epsg=epsg)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/geoseries.py", line 1269, in to_crs\n    self.values.to_crs(crs=crs, epsg=epsg), index=self.index, name=self.name\n    ^^^^^^^^^^^^^^^^^^\nAttributeError: \'numpy.ndarray\' object has no attribute \'to_crs\'\n']
+  [TRAIN SAMPLE TEXT] To solve this problem, we need to perform several steps using the `geopandas` library in Python. Here's how you can do it:\n\n1. Import the necessary modules from `geopandas`.\n2. Convert the `GeoDataFrame` to a `GeoSeries`.\n3. Use the `st_area` method to calculate the area of each polygon.\n4. Add the calculated areas as a new column in the `GeoSeries`.\n5. Re-project the `GeoSeries` back to the original EPSG coordinate system (EPSG:4326).\n\nHere's the complete code:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    """\n    Reprojects a GeoDataFrame from EPSG:4326 to EPSG:32618,\n    calculat
+  [ROLLOUT e=1 s=1 p=2/4] task=ras_ndvi_array_08 rewards=[0.0, 0.5, 0.9, 0.9] (30.3s)
+  [ROLLOUT e=1 s=1 p=3/4] task=ras_rio_valid_area_ha_05 rewards=[0.2, 0.2, 0.2, 0.0] (7.4s)
+  [ROLLOUT e=1 s=1 p=4/4] task=ras_ndwi_mean_03 rewards=[0.2, 0.2, 0.9, 0.2] (7.4s)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:249: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  hidden_states = hidden_states.to(torch.float32)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:252: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  return self.weight * hidden_states.to(input_dtype)
+/home/marialuize/georl-tpu-verl/scripts/train_grpo_single_tpu.py:128: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  log_probs = F.log_softmax(logits.float(), dim=-1)
+[TRAIN e=1 s=1] {"phase": "train", "epoch": 1, "step": 1, "mean_reward": 0.3563, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.0938, "correctness": 0.1, "active_groups": 4, "loss": -0.01985, "kl": 0.0, "elapsed_s": 283.7}
+  [ROLLOUT e=1 s=2 p=1/4] task=crs_area_ha_03 rewards=[0.0, 0.9, 0.0, 0.2] (9.6s)
+  [ROLLOUT e=1 s=2 p=2/4] task=ras_ndwi_mean_02 rewards=[0.5, 0.0, 0.5, 0.5] (6.6s)
+  [ROLLOUT e=1 s=2 p=3/4] task=crs_gdf_area_col_02 rewards=[0.0, 0.0, 0.0, 0.0] (6.6s)
+  [ROLLOUT e=1 s=2 p=4/4] task=ras_ndwi_mean_01 rewards=[0.2, 0.0, 0.5, 0.0] (6.5s)
+[TRAIN e=1 s=2] {"phase": "train", "epoch": 1, "step": 2, "mean_reward": 0.2063, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.0875, "execution": 0.0938, "correctness": 0.025, "active_groups": 3, "loss": 0.01238, "kl": 0.00026, "elapsed_s": 47.2}
+  [ROLLOUT e=1 s=3 p=1/4] task=ras_rio_valid_area_ha_02 rewards=[0.2, 0.2, 0.2, 0.9] (6.7s)
+  [ROLLOUT e=1 s=3 p=2/4] task=crs_line_length_km_04 rewards=[0.0, 0.0, 0.2, 0.0] (8.5s)
+  [ROLLOUT e=1 s=3 p=3/4] task=crs_filter_km2_03 rewards=[0.9, 0.2, 0.2, 0.2] (7.5s)
+  [ROLLOUT e=1 s=3 p=4/4] task=vec_diff_alerts_ha_01 rewards=[0.2, 0.2, 0.2, 0.0] (7.5s)
+[TRAIN e=1 s=3] {"phase": "train", "epoch": 1, "step": 3, "mean_reward": 0.2375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.0375, "correctness": 0.05, "active_groups": 4, "loss": 0.0014, "kl": 0.00028, "elapsed_s": 63.1}
+  [ROLLOUT e=1 s=4 p=1/4] task=sql_make_valid_filter rewards=[0.5, 0.9, 0.0, 0.9] (6.9s)
+  [ROLLOUT e=1 s=4 p=2/4] task=ras_rio_window_ndvi_01 rewards=[0.0, 0.0, 0.2, 0.2] (15.1s)
+  [ROLLOUT e=1 s=4 p=3/4] task=ras_ndvi_array_03 rewards=[0.9, 0.2, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=1 s=4 p=4/4] task=vec_fix_invalid_gdf_04 rewards=[0.0, 0.2, 0.2, 0.5] (7.3s)
+[TRAIN e=1 s=4] {"phase": "train", "epoch": 1, "step": 4, "mean_reward": 0.4062, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.1313, "correctness": 0.125, "active_groups": 4, "loss": 0.01444, "kl": 0.00031, "elapsed_s": 63.6}
+  [ROLLOUT e=1 s=5 p=1/4] task=crs_filter_km2_05 rewards=[0.2, 0.9, 0.9, 0.5] (7.1s)
+  [ROLLOUT e=1 s=5 p=2/4] task=sql_point_in_polygon_count rewards=[0.0, 0.0, 0.9, 0.0] (7.4s)
+  [ROLLOUT e=1 s=5 p=3/4] task=ras_nbr_mean_03 rewards=[0.9, 0.2, 0.9, 0.5] (7.5s)
+  [ROLLOUT e=1 s=5 p=4/4] task=ras_rio_valid_area_ha_04 rewards=[0.2, 0.5, 0.2, 0.2] (6.7s)
+[TRAIN e=1 s=5] {"phase": "train", "epoch": 1, "step": 5, "mean_reward": 0.4375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.15, "correctness": 0.125, "active_groups": 4, "loss": 0.03195, "kl": 0.00028, "elapsed_s": 52.4}
+  [ROLLOUT e=1 s=6 p=1/4] task=vec_intersect_ha_05 rewards=[0.2, 0.2, 0.2, 0.0] (8.1s)
+  [ROLLOUT e=1 s=6 p=2/4] task=ras_nbr_mean_01 rewards=[0.0, 0.2, 1.0, 0.5] (6.6s)
+  [ROLLOUT e=1 s=6 p=3/4] task=vec_dissolve_region_05 rewards=[0.2, 0.9, 0.5, 0.2] (7.6s)
+  [ROLLOUT e=1 s=6 p=4/4] task=crs_area_ha_05 rewards=[0.2, 0.2, 0.2, 0.5] (7.4s)
+[TRAIN e=1 s=6] {"phase": "train", "epoch": 1, "step": 6, "mean_reward": 0.325, "pass_rate": 0.0625, "format": 0.0063, "syntax_api": 0.175, "execution": 0.0938, "correctness": 0.05, "active_groups": 4, "loss": 0.01117, "kl": 0.00026, "elapsed_s": 59.6}
+  [ROLLOUT e=1 s=7 p=1/4] task=crs_area_ha_06 rewards=[0.9, 0.9, 0.2, 0.0] (7.7s)
+  [ROLLOUT e=1 s=7 p=2/4] task=ras_ndvi_array_04 rewards=[0.2, 0.5, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=1 s=7 p=3/4] task=crs_point_buffer_ha_04 rewards=[0.9, 0.0, 0.2, 0.0] (7.4s)
+  [ROLLOUT e=1 s=7 p=4/4] task=ras_ndvi_array_05 rewards=[0.9, 0.2, 0.9, 0.9] (6.6s)
+[TRAIN e=1 s=7] {"phase": "train", "epoch": 1, "step": 7, "mean_reward": 0.5312, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.1687, "correctness": 0.2, "active_groups": 4, "loss": -0.00938, "kl": 0.00029, "elapsed_s": 58.4}
+  [ROLLOUT e=1 s=8 p=1/4] task=ras_rio_window_ndvi_05 rewards=[0.2, 0.2, 0.2, 0.5] (7.1s)
+  [ROLLOUT e=1 s=8 p=2/4] task=vec_sjoin_points_01 rewards=[0.2, 0.2, 0.2, 0.0] (7.4s)
+  [ROLLOUT e=1 s=8 p=3/4] task=vec_fix_invalid_area_ha_02 rewards=[0.5, 0.5, 0.5, 0.0] (8.0s)
+  [ROLLOUT e=1 s=8 p=4/4] task=crs_line_length_km_02 rewards=[0.2, 0.2, 0.2, 0.9] (7.2s)
+[TRAIN e=1 s=8] {"phase": "train", "epoch": 1, "step": 8, "mean_reward": 0.2937, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.0938, "correctness": 0.025, "active_groups": 4, "loss": 0.03145, "kl": 0.00028, "elapsed_s": 57.2}
+  [ROLLOUT e=1 s=9 p=1/4] task=vec_fix_invalid_area_ha_03 rewards=[0.0, 0.2, 0.0, 0.0] (7.0s)
+  [ROLLOUT e=1 s=9 p=2/4] task=vec_intersect_ha_04 rewards=[0.2, 0.2, 0.5, 0.2] (7.5s)
+  [ROLLOUT e=1 s=9 p=3/4] task=vec_sjoin_points_03 rewards=[0.2, 0.0, 0.2, 0.0] (6.6s)
+  [ROLLOUT e=1 s=9 p=4/4] task=ras_ndwi_mean_04 rewards=[0.5, 0.9, 0.2, 0.5] (6.6s)
+[TRAIN e=1 s=9] {"phase": "train", "epoch": 1, "step": 9, "mean_reward": 0.2375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.075, "correctness": 0.025, "active_groups": 4, "loss": -0.00271, "kl": 0.00028, "elapsed_s": 47.7}
+  [ROLLOUT e=1 s=10 p=1/4] task=vec_intersect_ha_02 rewards=[0.2, 0.2, 0.0, 0.2] (6.7s)
+  [ROLLOUT e=1 s=10 p=2/4] task=crs_area_ha_02 rewards=[0.2, 0.9, 0.0, 0.2] (6.6s)
+  [ROLLOUT e=1 s=10 p=3/4] task=ras_rio_window_ndvi_04 rewards=[0.2, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=1 s=10 p=4/4] task=crs_filter_km2_01 rewards=[0.5, 0.9, 0.0, 0.5] (7.5s)
+[TRAIN e=1 s=10] {"phase": "train", "epoch": 1, "step": 10, "mean_reward": 0.2875, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.075, "correctness": 0.05, "active_groups": 3, "loss": 0.02115, "kl": 0.00031, "elapsed_s": 50.3}
+  [ROLLOUT e=1 s=11 p=1/4] task=sql_dissolve_by_biome rewards=[0.9, 0.9, 0.9, 0.0] (8.0s)
+  [ROLLOUT e=1 s=11 p=2/4] task=ras_ndvi_veg_frac_02 rewards=[0.5, 0.0, 0.0, 0.5] (7.5s)
+  [ROLLOUT e=1 s=11 p=3/4] task=crs_area_ha_10 rewards=[0.2, 0.0, 0.9, 0.2] (6.6s)
+  [ROLLOUT e=1 s=11 p=4/4] task=sql_centroid_coords rewards=[0.9, 0.9, 0.0, 0.5] (7.4s)
+[TRAIN e=1 s=11] {"phase": "train", "epoch": 1, "step": 11, "mean_reward": 0.4562, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.1687, "correctness": 0.15, "active_groups": 4, "loss": -0.02522, "kl": 0.00029, "elapsed_s": 56.1}
+  [ROLLOUT e=1 s=12 p=1/4] task=vec_fix_invalid_area_ha_01 rewards=[0.2, 0.5, 0.0, 0.5] (7.8s)
+  [ROLLOUT e=1 s=12 p=2/4] task=vec_sjoin_points_02 rewards=[0.2, 0.2, 0.2, 0.0] (6.6s)
+  [ROLLOUT e=1 s=12 p=3/4] task=vec_diff_alerts_ha_02 rewards=[0.2, 0.2, 0.2, 0.2] (7.5s)
+  [ROLLOUT e=1 s=12 p=4/4] task=ras_rio_valid_area_ha_03 rewards=[0.9, 0.2, 0.2, 0.5] (6.9s)
+[TRAIN e=1 s=12] {"phase": "train", "epoch": 1, "step": 12, "mean_reward": 0.275, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.075, "correctness": 0.025, "active_groups": 3, "loss": -0.02174, "kl": 0.00033, "elapsed_s": 49.1}
+  [ROLLOUT e=1 s=13 p=1/4] task=sql_spatial_difference rewards=[0.5, 0.0, 0.5, 0.5] (7.8s)
+  [ROLLOUT e=1 s=13 p=2/4] task=vec_sjoin_points_04 rewards=[0.2, 0.0, 0.2, 0.2] (6.7s)
+  [ROLLOUT e=1 s=13 p=3/4] task=ras_ndvi_array_07 rewards=[0.5, 0.0, 0.0, 0.5] (6.6s)
+  [ROLLOUT e=1 s=13 p=4/4] task=crs_area_ha_07 rewards=[0.2, 0.0, 0.0, 0.2] (6.6s)
+[TRAIN e=1 s=13] {"phase": "train", "epoch": 1, "step": 13, "mean_reward": 0.2188, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.125, "execution": 0.0938, "correctness": 0.0, "active_groups": 4, "loss": 0.0229, "kl": 0.00033, "elapsed_s": 47.5}
+  [ROLLOUT e=1 s=14 p=1/4] task=ras_rio_valid_area_ha_01 rewards=[0.2, 0.9, 0.0, 0.2] (8.0s)
+  [ROLLOUT e=1 s=14 p=2/4] task=crs_filter_km2_04 rewards=[0.2, 0.5, 0.2, 0.5] (7.7s)
+  [ROLLOUT e=1 s=14 p=3/4] task=sql_dwithin_join rewards=[0.0, 0.9, 0.0, 0.0] (7.6s)
+  [ROLLOUT e=1 s=14 p=4/4] task=ras_ndwi_mean_05 rewards=[0.9, 0.2, 0.9, 0.5] (6.7s)
+[TRAIN e=1 s=14] {"phase": "train", "epoch": 1, "step": 14, "mean_reward": 0.3813, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.1313, "correctness": 0.1, "active_groups": 4, "loss": -0.02652, "kl": 0.00032, "elapsed_s": 53.4}
+  [ROLLOUT e=1 s=15 p=1/4] task=crs_filter_km2_02 rewards=[0.9, 0.2, 0.5, 0.9] (7.8s)
+  [ROLLOUT e=1 s=15 p=2/4] task=crs_point_buffer_ha_01 rewards=[0.2, 0.0, 0.0, 0.2] (6.7s)
+  [ROLLOUT e=1 s=15 p=3/4] task=vec_dissolve_region_02 rewards=[0.9, 0.2, 0.9, 0.0] (7.5s)
+  [ROLLOUT e=1 s=15 p=4/4] task=crs_area_ha_08 rewards=[0.5, 0.0, 0.2, 0.3] (6.6s)
+[TRAIN e=1 s=15] {"phase": "train", "epoch": 1, "step": 15, "mean_reward": 0.3688, "pass_rate": 0.0, "format": 0.0063, "syntax_api": 0.15, "execution": 0.1125, "correctness": 0.1, "active_groups": 4, "loss": -0.00614, "kl": 0.00031, "elapsed_s": 50.1}
+  [ROLLOUT e=1 s=16 p=1/4] task=crs_point_buffer_ha_03 rewards=[0.2, 0.0, 0.2, 0.5] (7.8s)
+  [ROLLOUT e=1 s=16 p=2/4] task=ras_ndwi_mean_06 rewards=[0.9, 0.9, 0.9, 0.2] (6.6s)
+  [ROLLOUT e=1 s=16 p=3/4] task=vec_fix_invalid_gdf_03 rewards=[0.5, 0.2, 0.2, 0.2] (6.7s)
+  [ROLLOUT e=1 s=16 p=4/4] task=vec_fix_invalid_gdf_01 rewards=[0.0, 0.2, 0.2, 0.2] (6.6s)
+[TRAIN e=1 s=16] {"phase": "train", "epoch": 1, "step": 16, "mean_reward": 0.3438, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.0938, "correctness": 0.075, "active_groups": 4, "loss": 0.00154, "kl": 0.00033, "elapsed_s": 49.0}
+  [ROLLOUT e=1 s=17 p=1/4] task=crs_area_ha_09 rewards=[0.5, 0.9, 0.0, 0.2] (6.9s)
+  [ROLLOUT e=1 s=17 p=2/4] task=crs_gdf_area_col_03 rewards=[0.9, 0.2, 0.9, 0.9] (6.3s)
+  [ROLLOUT e=1 s=17 p=3/4] task=vec_sjoin_points_05 rewards=[0.2, 0.2, 0.2, 0.0] (6.6s)
+  [ROLLOUT e=1 s=17 p=4/4] task=vec_diff_alerts_ha_06 rewards=[0.2, 0.5, 0.2, 0.2] (6.8s)
+[TRAIN e=1 s=17] {"phase": "train", "epoch": 1, "step": 17, "mean_reward": 0.3875, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.1125, "correctness": 0.1, "active_groups": 4, "loss": -0.02117, "kl": 0.00033, "elapsed_s": 50.1}
+  [ROLLOUT e=1 s=18 p=1/4] task=vec_diff_alerts_ha_05 rewards=[0.2, 0.2, 0.0, 0.0] (6.9s)
+  [ROLLOUT e=1 s=18 p=2/4] task=vec_intersect_ha_03 rewards=[0.9, 0.0, 0.5, 0.2] (6.5s)
+  [ROLLOUT e=1 s=18 p=3/4] task=vec_diff_alerts_ha_04 rewards=[0.2, 0.2, 0.2, 0.2] (6.5s)
+  [ROLLOUT e=1 s=18 p=4/4] task=ras_ndvi_array_06 rewards=[0.9, 0.5, 0.5, 0.9] (6.5s)
+[TRAIN e=1 s=18] {"phase": "train", "epoch": 1, "step": 18, "mean_reward": 0.35, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.1125, "correctness": 0.075, "active_groups": 3, "loss": -0.0083, "kl": 0.00031, "elapsed_s": 42.5}
+  [ROLLOUT e=1 s=19 p=1/4] task=crs_area_ha_01 rewards=[0.0, 0.2, 0.0, 0.2] (7.2s)
+  [ROLLOUT e=1 s=19 p=2/4] task=ras_ndvi_veg_frac_03 rewards=[0.0, 0.9, 0.2, 0.2] (6.5s)
+  [ROLLOUT e=1 s=19 p=3/4] task=crs_line_length_km_05 rewards=[0.9, 0.0, 0.9, 0.9] (7.5s)
+  [ROLLOUT e=1 s=19 p=4/4] task=vec_diff_alerts_ha_03 rewards=[0.2, 0.2, 0.2, 0.2] (7.6s)
+[TRAIN e=1 s=19] {"phase": "train", "epoch": 1, "step": 19, "mean_reward": 0.325, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.075, "correctness": 0.1, "active_groups": 3, "loss": 0.02737, "kl": 0.00028, "elapsed_s": 39.8}
+  [ROLLOUT e=1 s=20 p=1/4] task=crs_point_buffer_ha_05 rewards=[0.0, 0.2, 0.2, 0.2] (7.3s)
+  [ROLLOUT e=1 s=20 p=2/4] task=sql_area_ha_31982 rewards=[0.0, 0.2, 0.0, 0.5] (7.5s)
+  [ROLLOUT e=1 s=20 p=3/4] task=sql_intersection_area rewards=[0.0, 0.5, 0.5, 0.0] (6.8s)
+  [ROLLOUT e=1 s=20 p=4/4] task=vec_intersect_ha_01 rewards=[0.2, 0.2, 0.0, 0.2] (6.7s)
+[TRAIN e=1 s=20] {"phase": "train", "epoch": 1, "step": 20, "mean_reward": 0.1812, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.125, "execution": 0.0562, "correctness": 0.0, "active_groups": 4, "loss": -0.00447, "kl": 0.00033, "elapsed_s": 53.5}
+  [VAL 1/20] task=ras_nbr_mean_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=439 (3.4s)
+  [VAL 2/20] task=vec_fix_invalid_gdf_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=380 (2.3s)
+  [VAL 3/20] task=vec_dissolve_region_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=331 (2.1s)
+  [VAL 4/20] task=crs_point_buffer_ha_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=386 (2.4s)
+  [VAL 5/20] task=crs_line_length_km_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=388 (2.4s)
+  [VAL 6/20] task=sql_buffer_transform score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=512 (2.9s)
+  [VAL 7/20] task=crs_area_ha_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=404 (2.5s)
+  [VAL 8/20] task=vec_fix_invalid_gdf_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=380 (2.2s)
+  [VAL 9/20] task=ras_ndvi_array_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=344 (2.1s)
+  [VAL 10/20] task=crs_point_buffer_ha_02 score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=462 (2.7s)
+  [VAL 11/20] task=crs_line_length_km_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=383 (2.3s)
+  [VAL 12/20] task=vec_dissolve_region_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=331 (2.0s)
+  [VAL 13/20] task=ras_rio_window_ndvi_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=457 (2.6s)
+  [VAL 14/20] task=sql_line_length_km score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (2.7s)
+  [VAL 15/20] task=ras_ndvi_array_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=344 (2.0s)
+  [VAL 16/20] task=ras_rio_window_ndvi_03 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=452 (2.5s)
+  [VAL 17/20] task=crs_gdf_area_col_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=279 (1.8s)
+  [VAL 18/20] task=vec_dissolve_region_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=331 (2.0s)
+  [VAL 19/20] task=vec_fix_invalid_gdf_05 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=380 (2.2s)
+  [VAL 20/20] task=ras_ndvi_veg_frac_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=512 (3.1s)
+[VAL e=1 s=20] {"val_count": 20, "val_pass_at_1": 0.0, "val_mean_reward": 0.565, "val_format": 0.0, "val_syntax_api": 0.18, "val_execution": 0.165, "val_correctness": 0.22, "val_elapsed_s": 48.2, "phase": "val", "epoch": 1, "step": 20}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.59s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.59s/it]
+[GeoRL-TPU] Saved new best checkpoint (0.5650) to results/checkpoints/qwen25_coder_1_5b_grpo_tpu/best
+  [ROLLOUT e=2 s=21 p=1/4] task=ras_ndwi_mean_06 rewards=[0.2, 0.0, 0.9, 0.5] (6.4s)
+  [ROLLOUT e=2 s=21 p=2/4] task=vec_diff_alerts_ha_02 rewards=[0.2, 0.0, 0.0, 0.2] (6.6s)
+  [ROLLOUT e=2 s=21 p=3/4] task=crs_area_ha_06 rewards=[0.5, 0.2, 0.2, 0.9] (7.5s)
+  [ROLLOUT e=2 s=21 p=4/4] task=crs_area_ha_10 rewards=[0.0, 0.2, 0.2, 0.9] (6.5s)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:249: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  hidden_states = hidden_states.to(torch.float32)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:252: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  return self.weight * hidden_states.to(input_dtype)
+/home/marialuize/georl-tpu-verl/scripts/train_grpo_single_tpu.py:128: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  log_probs = F.log_softmax(logits.float(), dim=-1)
+[TRAIN e=2 s=21] {"phase": "train", "epoch": 2, "step": 21, "mean_reward": 0.3187, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.0938, "correctness": 0.075, "active_groups": 4, "loss": -0.01814, "kl": 0.00031, "elapsed_s": 40.2}
+  [ROLLOUT e=2 s=22 p=1/4] task=crs_gdf_area_col_02 rewards=[0.9, 0.9, 0.9, 0.9] (7.1s)
+  [ROLLOUT e=2 s=22 p=2/4] task=crs_point_buffer_ha_04 rewards=[0.0, 0.2, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=2 s=22 p=3/4] task=ras_rio_valid_area_ha_03 rewards=[0.2, 0.2, 0.2, 0.5] (7.2s)
+  [ROLLOUT e=2 s=22 p=4/4] task=vec_diff_alerts_ha_01 rewards=[0.2, 0.0, 0.2, 0.0] (6.7s)
+[TRAIN e=2 s=22] {"phase": "train", "epoch": 2, "step": 22, "mean_reward": 0.3438, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.0938, "correctness": 0.1, "active_groups": 3, "loss": -0.01039, "kl": 0.00035, "elapsed_s": 42.7}
+  [ROLLOUT e=2 s=23 p=1/4] task=ras_ndvi_array_08 rewards=[0.9, 0.0, 0.5, 0.9] (6.7s)
+  [ROLLOUT e=2 s=23 p=2/4] task=vec_sjoin_points_05 rewards=[0.2, 0.0, 0.2, 0.2] (6.7s)
+  [ROLLOUT e=2 s=23 p=3/4] task=vec_fix_invalid_area_ha_02 rewards=[0.0, 0.5, 0.0, 0.2] (7.5s)
+  [ROLLOUT e=2 s=23 p=4/4] task=vec_intersect_ha_01 rewards=[0.9, 0.2, 0.2, 0.9] (7.4s)
+[TRAIN e=2 s=23] {"phase": "train", "epoch": 2, "step": 23, "mean_reward": 0.3625, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.1125, "correctness": 0.1, "active_groups": 4, "loss": -0.01646, "kl": 0.00031, "elapsed_s": 48.1}
+  [ROLLOUT e=2 s=24 p=1/4] task=vec_dissolve_region_05 rewards=[0.5, 0.5, 0.2, 0.2] (6.7s)
+  [ROLLOUT e=2 s=24 p=2/4] task=ras_nbr_mean_03 rewards=[0.9, 0.0, 0.5, 0.9] (6.5s)
+  [ROLLOUT e=2 s=24 p=3/4] task=crs_filter_km2_03 rewards=[0.2, 0.9, 0.5, 0.5] (6.4s)
+  [ROLLOUT e=2 s=24 p=4/4] task=vec_intersect_ha_04 rewards=[0.2, 0.5, 0.2, 0.5] (6.5s)
+[TRAIN e=2 s=24] {"phase": "train", "epoch": 2, "step": 24, "mean_reward": 0.45, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.1875, "correctness": 0.075, "active_groups": 4, "loss": -0.03379, "kl": 0.00033, "elapsed_s": 42.7}
+  [ROLLOUT e=2 s=25 p=1/4] task=crs_gdf_area_col_04 rewards=[0.2, 0.9, 0.9, 0.2] (7.0s)
+  [ROLLOUT e=2 s=25 p=2/4] task=sql_point_in_polygon_count rewards=[0.0, 0.0, 0.0, 0.0] (6.4s)
+  [ROLLOUT e=2 s=25 p=3/4] task=ras_rio_valid_area_ha_01 rewards=[0.2, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=2 s=25 p=4/4] task=vec_fix_invalid_area_ha_01 rewards=[0.0, 0.5, 0.2, 0.2] (6.6s)
+[TRAIN e=2 s=25] {"phase": "train", "epoch": 2, "step": 25, "mean_reward": 0.2437, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.0562, "correctness": 0.05, "active_groups": 2, "loss": 0.02172, "kl": 0.00036, "elapsed_s": 39.7}
+  [ROLLOUT e=2 s=26 p=1/4] task=ras_rio_window_ndvi_04 rewards=[0.2, 0.2, 0.2, 0.2] (7.1s)
+  [ROLLOUT e=2 s=26 p=2/4] task=crs_area_ha_01 rewards=[0.2, 0.2, 0.2, 0.0] (6.6s)
+  [ROLLOUT e=2 s=26 p=3/4] task=crs_filter_km2_01 rewards=[0.2, 0.5, 1.0, 0.2] (5.7s)
+  [ROLLOUT e=2 s=26 p=4/4] task=sql_make_valid_filter rewards=[0.5, 0.5, 0.0, 0.0] (6.6s)
+[TRAIN e=2 s=26] {"phase": "train", "epoch": 2, "step": 26, "mean_reward": 0.2687, "pass_rate": 0.0625, "format": 0.0063, "syntax_api": 0.1625, "execution": 0.075, "correctness": 0.025, "active_groups": 3, "loss": 0.00817, "kl": 0.00034, "elapsed_s": 39.3}
+  [ROLLOUT e=2 s=27 p=1/4] task=ras_rio_valid_area_ha_05 rewards=[0.2, 0.2, 0.2, 0.2] (6.9s)
+  [ROLLOUT e=2 s=27 p=2/4] task=ras_rio_valid_area_ha_04 rewards=[0.2, 0.2, 0.2, 0.0] (6.6s)
+  [ROLLOUT e=2 s=27 p=3/4] task=crs_point_buffer_ha_05 rewards=[0.0, 0.0, 0.0, 0.0] (6.6s)
+  [ROLLOUT e=2 s=27 p=4/4] task=ras_nbr_mean_01 rewards=[0.5, 0.9, 0.9, 0.0] (6.6s)
+[TRAIN e=2 s=27] {"phase": "train", "epoch": 2, "step": 27, "mean_reward": 0.2313, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.125, "execution": 0.0562, "correctness": 0.05, "active_groups": 2, "loss": 0.02604, "kl": 0.00031, "elapsed_s": 33.6}
+  [ROLLOUT e=2 s=28 p=1/4] task=vec_diff_alerts_ha_06 rewards=[0.2, 0.2, 0.2, 0.2] (7.0s)
+  [ROLLOUT e=2 s=28 p=2/4] task=vec_fix_invalid_gdf_03 rewards=[0.2, 0.2, 0.2, 0.2] (6.5s)
+  [ROLLOUT e=2 s=28 p=3/4] task=crs_point_buffer_ha_01 rewards=[0.2, 0.0, 0.9, 0.0] (6.6s)
+  [ROLLOUT e=2 s=28 p=4/4] task=ras_ndvi_array_07 rewards=[0.2, 0.9, 0.5, 0.9] (6.6s)
+[TRAIN e=2 s=28] {"phase": "train", "epoch": 2, "step": 28, "mean_reward": 0.325, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.075, "correctness": 0.075, "active_groups": 2, "loss": -0.01619, "kl": 0.00032, "elapsed_s": 38.5}
+  [ROLLOUT e=2 s=29 p=1/4] task=vec_diff_alerts_ha_04 rewards=[0.0, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=2 s=29 p=2/4] task=ras_ndwi_mean_03 rewards=[0.9, 0.5, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=2 s=29 p=3/4] task=ras_ndwi_mean_02 rewards=[0.5, 0.9, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=2 s=29 p=4/4] task=sql_dwithin_join rewards=[0.0, 0.0, 0.5, 0.9] (6.7s)
+[TRAIN e=2 s=29] {"phase": "train", "epoch": 2, "step": 29, "mean_reward": 0.425, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.15, "correctness": 0.125, "active_groups": 4, "loss": -0.00991, "kl": 0.00031, "elapsed_s": 37.8}
+  [ROLLOUT e=2 s=30 p=1/4] task=vec_fix_invalid_area_ha_03 rewards=[0.5, 0.5, 0.5, 0.2] (6.9s)
+  [ROLLOUT e=2 s=30 p=2/4] task=vec_diff_alerts_ha_03 rewards=[0.0, 0.0, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=2 s=30 p=3/4] task=ras_ndvi_array_03 rewards=[0.5, 0.2, 0.9, 0.2] (6.5s)
+  [ROLLOUT e=2 s=30 p=4/4] task=crs_area_ha_05 rewards=[0.2, 0.0, 0.9, 0.2] (7.1s)
+[TRAIN e=2 s=30] {"phase": "train", "epoch": 2, "step": 30, "mean_reward": 0.325, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.1125, "correctness": 0.05, "active_groups": 4, "loss": 0.01028, "kl": 0.0004, "elapsed_s": 45.0}
+  [ROLLOUT e=2 s=31 p=1/4] task=crs_filter_km2_04 rewards=[0.2, 0.0, 0.5, 0.2] (5.8s)
+  [ROLLOUT e=2 s=31 p=2/4] task=sql_centroid_coords rewards=[0.5, 0.9, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=2 s=31 p=3/4] task=vec_fix_invalid_gdf_01 rewards=[0.2, 0.5, 0.2, 0.2] (6.2s)
+  [ROLLOUT e=2 s=31 p=4/4] task=crs_area_ha_02 rewards=[0.0, 0.9, 0.2, 0.2] (6.6s)
+[TRAIN e=2 s=31] {"phase": "train", "epoch": 2, "step": 31, "mean_reward": 0.4062, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.1313, "correctness": 0.1, "active_groups": 4, "loss": -0.00333, "kl": 0.00037, "elapsed_s": 46.1}
+  [ROLLOUT e=2 s=32 p=1/4] task=vec_sjoin_points_04 rewards=[0.0, 0.2, 0.3, 0.2] (7.3s)
+  [ROLLOUT e=2 s=32 p=2/4] task=crs_gdf_area_col_03 rewards=[0.2, 0.9, 0.9, 0.2] (6.5s)
+  [ROLLOUT e=2 s=32 p=3/4] task=ras_ndwi_mean_04 rewards=[0.9, 0.5, 0.0, 0.2] (6.6s)
+  [ROLLOUT e=2 s=32 p=4/4] task=vec_fix_invalid_gdf_04 rewards=[0.0, 0.5, 0.5, 0.2] (6.6s)
+[TRAIN e=2 s=32] {"phase": "train", "epoch": 2, "step": 32, "mean_reward": 0.3562, "pass_rate": 0.0, "format": 0.0063, "syntax_api": 0.1625, "execution": 0.1125, "correctness": 0.075, "active_groups": 4, "loss": 0.03063, "kl": 0.00034, "elapsed_s": 43.9}
+  [ROLLOUT e=2 s=33 p=1/4] task=crs_area_ha_09 rewards=[0.2, 0.2, 0.2, 0.9] (6.2s)
+  [ROLLOUT e=2 s=33 p=2/4] task=crs_filter_km2_05 rewards=[0.5, 0.9, 0.0, 0.9] (7.6s)
+  [ROLLOUT e=2 s=33 p=3/4] task=crs_line_length_km_04 rewards=[0.2, 0.2, 0.5, 0.2] (6.2s)
+  [ROLLOUT e=2 s=33 p=4/4] task=vec_intersect_ha_03 rewards=[0.0, 0.2, 0.5, 0.2] (6.6s)
+[TRAIN e=2 s=33] {"phase": "train", "epoch": 2, "step": 33, "mean_reward": 0.3625, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.1125, "correctness": 0.075, "active_groups": 4, "loss": 0.02467, "kl": 0.00037, "elapsed_s": 49.4}
+  [ROLLOUT e=2 s=34 p=1/4] task=ras_ndwi_mean_05 rewards=[0.5, 0.2, 0.5, 0.0] (6.9s)
+  [ROLLOUT e=2 s=34 p=2/4] task=ras_ndvi_array_04 rewards=[0.9, 0.5, 0.9, 0.5] (7.6s)
+  [ROLLOUT e=2 s=34 p=3/4] task=sql_intersection_area rewards=[0.0, 0.9, 0.0, 0.5] (6.6s)
+  [ROLLOUT e=2 s=34 p=4/4] task=ras_ndvi_veg_frac_03 rewards=[0.5, 0.5, 0.5, 0.5] (6.6s)
+[TRAIN e=2 s=34] {"phase": "train", "epoch": 2, "step": 34, "mean_reward": 0.4625, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.225, "correctness": 0.075, "active_groups": 3, "loss": -0.02649, "kl": 0.00032, "elapsed_s": 40.9}
+  [ROLLOUT e=2 s=35 p=1/4] task=ras_rio_window_ndvi_01 rewards=[0.2, 0.2, 0.2, 0.2] (7.5s)
+  [ROLLOUT e=2 s=35 p=2/4] task=sql_area_ha_31982 rewards=[0.9, 0.0, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=2 s=35 p=3/4] task=vec_sjoin_points_02 rewards=[0.0, 0.2, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=2 s=35 p=4/4] task=crs_filter_km2_02 rewards=[0.9, 0.0, 0.2, 0.9] (7.6s)
+[TRAIN e=2 s=35] {"phase": "train", "epoch": 2, "step": 35, "mean_reward": 0.3688, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.0938, "correctness": 0.125, "active_groups": 3, "loss": -0.00783, "kl": 0.00034, "elapsed_s": 37.6}
+  [ROLLOUT e=2 s=36 p=1/4] task=vec_intersect_ha_02 rewards=[0.2, 0.2, 0.2, 0.2] (6.8s)
+  [ROLLOUT e=2 s=36 p=2/4] task=crs_point_buffer_ha_03 rewards=[0.2, 0.2, 0.2, 0.2] (6.9s)
+  [ROLLOUT e=2 s=36 p=3/4] task=vec_dissolve_region_02 rewards=[0.2, 0.2, 0.2, 0.2] (6.3s)
+  [ROLLOUT e=2 s=36 p=4/4] task=ras_ndvi_array_05 rewards=[0.9, 0.9, 0.5, 0.9] (6.5s)
+[TRAIN e=2 s=36] {"phase": "train", "epoch": 2, "step": 36, "mean_reward": 0.35, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.2, "execution": 0.075, "correctness": 0.075, "active_groups": 1, "loss": -0.03959, "kl": 0.00033, "elapsed_s": 28.8}
+  [ROLLOUT e=2 s=37 p=1/4] task=ras_rio_valid_area_ha_02 rewards=[0.2, 0.2, 0.2, 0.2] (7.6s)
+  [ROLLOUT e=2 s=37 p=2/4] task=crs_line_length_km_05 rewards=[0.5, 0.9, 0.9, 0.9] (6.7s)
+  [ROLLOUT e=2 s=37 p=3/4] task=crs_area_ha_07 rewards=[0.2, 0.9, 0.2, 0.5] (6.4s)
+  [ROLLOUT e=2 s=37 p=4/4] task=sql_dissolve_by_biome rewards=[0.0, 0.0, 0.9, 0.0] (6.7s)
+[TRAIN e=2 s=37] {"phase": "train", "epoch": 2, "step": 37, "mean_reward": 0.4187, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.1313, "correctness": 0.125, "active_groups": 3, "loss": 0.00748, "kl": 0.00034, "elapsed_s": 48.0}
+  [ROLLOUT e=2 s=38 p=1/4] task=crs_area_ha_03 rewards=[0.0, 0.9, 0.0, 0.2] (7.1s)
+  [ROLLOUT e=2 s=38 p=2/4] task=vec_sjoin_points_01 rewards=[0.2, 0.0, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=2 s=38 p=3/4] task=ras_ndwi_mean_01 rewards=[0.2, 0.0, 0.5, 0.9] (6.5s)
+  [ROLLOUT e=2 s=38 p=4/4] task=ras_ndvi_veg_frac_02 rewards=[0.0, 0.2, 0.0, 0.5] (6.5s)
+[TRAIN e=2 s=38] {"phase": "train", "epoch": 2, "step": 38, "mean_reward": 0.2375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1125, "execution": 0.075, "correctness": 0.05, "active_groups": 4, "loss": 0.00436, "kl": 0.00034, "elapsed_s": 34.8}
+  [ROLLOUT e=2 s=39 p=1/4] task=ras_rio_window_ndvi_05 rewards=[0.2, 0.2, 0.2, 0.2] (7.7s)
+  [ROLLOUT e=2 s=39 p=2/4] task=ras_ndvi_array_06 rewards=[0.0, 0.2, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=2 s=39 p=3/4] task=vec_sjoin_points_03 rewards=[0.2, 0.2, 0.9, 0.2] (6.6s)
+  [ROLLOUT e=2 s=39 p=4/4] task=sql_spatial_difference rewards=[0.2, 0.5, 0.0, 0.0] (6.6s)
+[TRAIN e=2 s=39] {"phase": "train", "epoch": 2, "step": 39, "mean_reward": 0.3125, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.075, "correctness": 0.075, "active_groups": 3, "loss": 0.00882, "kl": 0.00038, "elapsed_s": 38.8}
+  [ROLLOUT e=2 s=40 p=1/4] task=crs_area_ha_08 rewards=[0.2, 0.5, 0.9, 0.2] (6.8s)
+  [ROLLOUT e=2 s=40 p=2/4] task=vec_intersect_ha_05 rewards=[0.2, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=2 s=40 p=3/4] task=crs_line_length_km_02 rewards=[0.2, 0.2, 0.2, 0.2] (7.0s)
+  [ROLLOUT e=2 s=40 p=4/4] task=vec_diff_alerts_ha_05 rewards=[0.2, 0.2, 0.2, 0.0] (6.7s)
+[TRAIN e=2 s=40] {"phase": "train", "epoch": 2, "step": 40, "mean_reward": 0.25, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.0375, "correctness": 0.025, "active_groups": 2, "loss": 0.00514, "kl": 0.00042, "elapsed_s": 33.7}
+  [VAL 1/20] task=ras_nbr_mean_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=439 (2.9s)
+  [VAL 2/20] task=vec_fix_invalid_gdf_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=432 (2.5s)
+  [VAL 3/20] task=vec_dissolve_region_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=334 (2.2s)
+  [VAL 4/20] task=crs_point_buffer_ha_06 score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=306 (2.1s)
+  [VAL 5/20] task=crs_line_length_km_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=397 (2.5s)
+  [VAL 6/20] task=sql_buffer_transform score=0.30 (fmt=0.0, syn=0.0, exe=0.3, cor=0.0) toks=512 (3.1s)
+  [VAL 7/20] task=crs_area_ha_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=392 (2.5s)
+  [VAL 8/20] task=vec_fix_invalid_gdf_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=432 (2.7s)
+  [VAL 9/20] task=ras_ndvi_array_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=437 (2.7s)
+  [VAL 10/20] task=crs_point_buffer_ha_02 score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=454 (2.9s)
+  [VAL 11/20] task=crs_line_length_km_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=383 (2.5s)
+  [VAL 12/20] task=vec_dissolve_region_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=334 (2.2s)
+  [VAL 13/20] task=ras_rio_window_ndvi_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=454 (2.9s)
+  [VAL 14/20] task=sql_line_length_km score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=512 (2.7s)
+  [VAL 15/20] task=ras_ndvi_array_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=437 (2.7s)
+  [VAL 16/20] task=ras_rio_window_ndvi_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=376 (2.6s)
+  [VAL 17/20] task=crs_gdf_area_col_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=271 (1.9s)
+  [VAL 18/20] task=vec_dissolve_region_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=334 (2.2s)
+  [VAL 19/20] task=vec_fix_invalid_gdf_05 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=432 (2.7s)
+  [VAL 20/20] task=ras_ndvi_veg_frac_01 score=0.50 (fmt=0.0, syn=0.2, exe=0.3, cor=0.0) toks=512 (3.1s)
+[VAL e=2 s=40] {"val_count": 20, "val_pass_at_1": 0.0, "val_mean_reward": 0.575, "val_format": 0.0, "val_syntax_api": 0.16, "val_execution": 0.195, "val_correctness": 0.22, "val_elapsed_s": 51.8, "phase": "val", "epoch": 2, "step": 40}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:13<00:00, 13.34s/it]Writing model shards: 100%|██████████| 1/1 [00:13<00:00, 13.34s/it]
+[GeoRL-TPU] Saved new best checkpoint (0.5750) to results/checkpoints/qwen25_coder_1_5b_grpo_tpu/best
+  [ROLLOUT e=3 s=41 p=1/4] task=crs_gdf_area_col_03 rewards=[0.9, 0.9, 0.2, 0.0] (6.7s)
+  [ROLLOUT e=3 s=41 p=2/4] task=ras_rio_valid_area_ha_03 rewards=[0.9, 0.5, 0.2, 0.2] (6.1s)
+  [ROLLOUT e=3 s=41 p=3/4] task=vec_sjoin_points_05 rewards=[0.0, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=3 s=41 p=4/4] task=vec_diff_alerts_ha_03 rewards=[0.2, 0.2, 0.5, 0.2] (7.6s)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:249: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  hidden_states = hidden_states.to(torch.float32)
+/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py:252: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  return self.weight * hidden_states.to(input_dtype)
+/home/marialuize/georl-tpu-verl/scripts/train_grpo_single_tpu.py:128: UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed want the .grad field to be populated for a non-leaf Tensor, use .retain_grad() on the non-leaf Tensor. If you access the non-leaf Tensor by mistake, make sure you access the leaf Tensor instead. See github.com/pytorch/pytorch/pull/30531 for more information. (Triggered internally at external/rules_python++pip+torch_tpu_pypi_2_13_0_314_torch/site-packages/torch/include/ATen/core/TensorBody.h:499.)
+  log_probs = F.log_softmax(logits.float(), dim=-1)
+[TRAIN e=3 s=41] {"phase": "train", "epoch": 3, "step": 41, "mean_reward": 0.3438, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.0938, "correctness": 0.075, "active_groups": 4, "loss": 0.01465, "kl": 0.00041, "elapsed_s": 41.8}
+  [ROLLOUT e=3 s=42 p=1/4] task=sql_intersection_area rewards=[0.5, 0.0, 0.0, 0.0] (7.2s)
+  [ROLLOUT e=3 s=42 p=2/4] task=crs_area_ha_05 rewards=[0.2, 0.9, 0.2, 0.2] (6.5s)
+  [ROLLOUT e=3 s=42 p=3/4] task=crs_area_ha_09 rewards=[0.2, 0.0, 0.9, 0.0] (6.4s)
+  [ROLLOUT e=3 s=42 p=4/4] task=crs_line_length_km_05 rewards=[0.9, 0.2, 0.9, 0.2] (7.1s)
+[TRAIN e=3 s=42] {"phase": "train", "epoch": 3, "step": 42, "mean_reward": 0.3313, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.0938, "correctness": 0.1, "active_groups": 4, "loss": -0.01626, "kl": 0.00042, "elapsed_s": 42.9}
+  [ROLLOUT e=3 s=43 p=1/4] task=vec_sjoin_points_02 rewards=[0.0, 0.2, 0.0, 0.2] (7.0s)
+  [ROLLOUT e=3 s=43 p=2/4] task=vec_sjoin_points_04 rewards=[0.0, 0.0, 0.0, 0.2] (6.5s)
+  [ROLLOUT e=3 s=43 p=3/4] task=vec_diff_alerts_ha_02 rewards=[0.2, 0.2, 0.0, 0.2] (6.6s)
+  [ROLLOUT e=3 s=43 p=4/4] task=crs_point_buffer_ha_05 rewards=[0.2, 0.0, 0.2, 0.0] (6.6s)
+[TRAIN e=3 s=43] {"phase": "train", "epoch": 3, "step": 43, "mean_reward": 0.1, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1, "execution": 0.0, "correctness": 0.0, "active_groups": 4, "loss": -0.01634, "kl": 0.00043, "elapsed_s": 34.2}
+  [ROLLOUT e=3 s=44 p=1/4] task=vec_fix_invalid_gdf_03 rewards=[0.2, 0.5, 0.2, 0.5] (7.0s)
+  [ROLLOUT e=3 s=44 p=2/4] task=crs_line_length_km_02 rewards=[0.0, 0.0, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=3 s=44 p=3/4] task=vec_intersect_ha_01 rewards=[0.2, 0.5, 0.2, 0.2] (6.5s)
+  [ROLLOUT e=3 s=44 p=4/4] task=crs_filter_km2_05 rewards=[0.9, 0.0, 0.2, 0.2] (7.6s)
+[TRAIN e=3 s=44] {"phase": "train", "epoch": 3, "step": 44, "mean_reward": 0.35, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1625, "execution": 0.1125, "correctness": 0.075, "active_groups": 4, "loss": -0.00533, "kl": 0.00041, "elapsed_s": 42.4}
+  [ROLLOUT e=3 s=45 p=1/4] task=crs_area_ha_01 rewards=[0.9, 0.5, 0.9, 0.0] (6.8s)
+  [ROLLOUT e=3 s=45 p=2/4] task=ras_ndwi_mean_01 rewards=[0.5, 0.0, 0.2, 0.5] (6.4s)
+  [ROLLOUT e=3 s=45 p=3/4] task=ras_rio_valid_area_ha_05 rewards=[0.2, 0.2, 0.9, 0.2] (6.6s)
+  [ROLLOUT e=3 s=45 p=4/4] task=sql_point_in_polygon_count rewards=[0.0, 1.0, 0.9, 0.0] (6.6s)
+[TRAIN e=3 s=45] {"phase": "train", "epoch": 3, "step": 45, "mean_reward": 0.4313, "pass_rate": 0.0625, "format": 0.0063, "syntax_api": 0.15, "execution": 0.15, "correctness": 0.125, "active_groups": 4, "loss": -0.0128, "kl": 0.00038, "elapsed_s": 33.9}
+  [ROLLOUT e=3 s=46 p=1/4] task=ras_rio_valid_area_ha_01 rewards=[0.5, 0.2, 0.2, 0.2] (7.0s)
+  [ROLLOUT e=3 s=46 p=2/4] task=crs_area_ha_03 rewards=[0.9, 0.9, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=3 s=46 p=3/4] task=crs_area_ha_07 rewards=[0.9, 0.2, 0.2, 0.5] (6.7s)
+  [ROLLOUT e=3 s=46 p=4/4] task=vec_sjoin_points_03 rewards=[0.0, 0.2, 0.2, 0.2] (6.6s)
+[TRAIN e=3 s=46] {"phase": "train", "epoch": 3, "step": 46, "mean_reward": 0.3438, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.0938, "correctness": 0.075, "active_groups": 4, "loss": 0.01354, "kl": 0.00041, "elapsed_s": 37.7}
+  [ROLLOUT e=3 s=47 p=1/4] task=vec_diff_alerts_ha_04 rewards=[0.2, 0.2, 0.5, 0.2] (6.7s)
+  [ROLLOUT e=3 s=47 p=2/4] task=vec_diff_alerts_ha_01 rewards=[0.2, 0.2, 0.2, 0.2] (6.7s)
+  [ROLLOUT e=3 s=47 p=3/4] task=ras_ndvi_veg_frac_03 rewards=[0.2, 0.5, 0.2, 0.5] (6.5s)
+  [ROLLOUT e=3 s=47 p=4/4] task=crs_area_ha_02 rewards=[0.0, 0.9, 0.9, 0.2] (6.5s)
+[TRAIN e=3 s=47] {"phase": "train", "epoch": 3, "step": 47, "mean_reward": 0.3312, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.0938, "correctness": 0.05, "active_groups": 3, "loss": 0.00826, "kl": 0.00038, "elapsed_s": 36.3}
+  [ROLLOUT e=3 s=48 p=1/4] task=crs_filter_km2_04 rewards=[0.9, 0.2, 0.9, 0.5] (6.5s)
+  [ROLLOUT e=3 s=48 p=2/4] task=vec_diff_alerts_ha_06 rewards=[0.0, 0.2, 0.2, 0.0] (6.5s)
+  [ROLLOUT e=3 s=48 p=3/4] task=ras_ndvi_array_05 rewards=[0.0, 0.5, 0.5, 0.9] (6.6s)
+  [ROLLOUT e=3 s=48 p=4/4] task=crs_point_buffer_ha_03 rewards=[0.5, 0.2, 0.0, 0.2] (6.6s)
+[TRAIN e=3 s=48] {"phase": "train", "epoch": 3, "step": 48, "mean_reward": 0.3563, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.1313, "correctness": 0.075, "active_groups": 4, "loss": 0.00411, "kl": 0.00042, "elapsed_s": 37.3}
+  [ROLLOUT e=3 s=49 p=1/4] task=ras_ndvi_array_06 rewards=[0.9, 0.9, 0.2, 0.9] (6.7s)
+  [ROLLOUT e=3 s=49 p=2/4] task=sql_area_ha_31982 rewards=[0.5, 0.0, 0.0, 0.9] (6.5s)
+  [ROLLOUT e=3 s=49 p=3/4] task=vec_dissolve_region_05 rewards=[0.5, 0.9, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=3 s=49 p=4/4] task=ras_ndvi_veg_frac_02 rewards=[0.0, 0.5, 0.0, 0.5] (6.5s)
+[TRAIN e=3 s=49] {"phase": "train", "epoch": 3, "step": 49, "mean_reward": 0.4437, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.15, "execution": 0.1687, "correctness": 0.125, "active_groups": 4, "loss": -0.00244, "kl": 0.00039, "elapsed_s": 36.0}
+  [ROLLOUT e=3 s=50 p=1/4] task=crs_area_ha_08 rewards=[0.2, 0.9, 0.2, 0.0] (7.1s)
+  [ROLLOUT e=3 s=50 p=2/4] task=ras_nbr_mean_01 rewards=[0.0, 0.2, 0.5, 0.9] (6.5s)
+  [ROLLOUT e=3 s=50 p=3/4] task=sql_spatial_difference rewards=[0.9, 0.2, 0.0, 0.0] (6.6s)
+  [ROLLOUT e=3 s=50 p=4/4] task=ras_ndwi_mean_03 rewards=[0.0, 0.5, 0.5, 0.2] (6.5s)
+[TRAIN e=3 s=50] {"phase": "train", "epoch": 3, "step": 50, "mean_reward": 0.325, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.1125, "correctness": 0.075, "active_groups": 4, "loss": -0.02428, "kl": 0.00038, "elapsed_s": 37.2}
+  [ROLLOUT e=3 s=51 p=1/4] task=crs_gdf_area_col_04 rewards=[0.2, 0.2, 0.0, 0.9] (6.6s)
+  [ROLLOUT e=3 s=51 p=2/4] task=vec_fix_invalid_area_ha_02 rewards=[0.2, 0.2, 0.5, 0.5] (6.6s)
+  [ROLLOUT e=3 s=51 p=3/4] task=sql_dwithin_join rewards=[0.0, 0.0, 0.0, 0.0] (6.6s)
+  [ROLLOUT e=3 s=51 p=4/4] task=crs_point_buffer_ha_01 rewards=[0.2, 0.2, 0.2, 0.2] (7.3s)
+[TRAIN e=3 s=51] {"phase": "train", "epoch": 3, "step": 51, "mean_reward": 0.2188, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1375, "execution": 0.0562, "correctness": 0.025, "active_groups": 2, "loss": -0.00923, "kl": 0.00044, "elapsed_s": 35.7}
+  [ROLLOUT e=3 s=52 p=1/4] task=vec_fix_invalid_gdf_01 rewards=[0.5, 0.5, 0.2, 0.2] (7.1s)
+  [ROLLOUT e=3 s=52 p=2/4] task=crs_line_length_km_04 rewards=[0.2, 0.5, 0.9, 0.2] (6.6s)
+  [ROLLOUT e=3 s=52 p=3/4] task=ras_ndvi_array_08 rewards=[0.2, 0.5, 0.5, 0.5] (6.6s)
+  [ROLLOUT e=3 s=52 p=4/4] task=ras_ndwi_mean_02 rewards=[0.0, 0.2, 0.2, 0.2] (6.5s)
+[TRAIN e=3 s=52] {"phase": "train", "epoch": 3, "step": 52, "mean_reward": 0.3438, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.1313, "correctness": 0.025, "active_groups": 4, "loss": 0.01755, "kl": 0.00039, "elapsed_s": 40.5}
+  [ROLLOUT e=3 s=53 p=1/4] task=crs_gdf_area_col_02 rewards=[0.9, 0.9, 0.0, 0.9] (6.7s)
+  [ROLLOUT e=3 s=53 p=2/4] task=ras_ndvi_array_07 rewards=[0.5, 0.5, 0.9, 0.9] (6.6s)
+  [ROLLOUT e=3 s=53 p=3/4] task=ras_ndwi_mean_04 rewards=[0.5, 0.2, 0.9, 0.2] (6.5s)
+  [ROLLOUT e=3 s=53 p=4/4] task=ras_ndwi_mean_05 rewards=[0.5, 0.5, 0.2, 0.5] (7.3s)
+[TRAIN e=3 s=53] {"phase": "train", "epoch": 3, "step": 53, "mean_reward": 0.5625, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.225, "correctness": 0.15, "active_groups": 4, "loss": -0.02497, "kl": 0.00041, "elapsed_s": 43.1}
+  [ROLLOUT e=3 s=54 p=1/4] task=crs_point_buffer_ha_04 rewards=[0.2, 0.2, 0.5, 0.2] (7.2s)
+  [ROLLOUT e=3 s=54 p=2/4] task=vec_fix_invalid_area_ha_03 rewards=[0.5, 0.2, 0.2, 0.5] (6.5s)
+  [ROLLOUT e=3 s=54 p=3/4] task=vec_intersect_ha_02 rewards=[0.5, 0.9, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=3 s=54 p=4/4] task=crs_area_ha_10 rewards=[0.2, 0.2, 0.5, 0.2] (6.6s)
+[TRAIN e=3 s=54] {"phase": "train", "epoch": 3, "step": 54, "mean_reward": 0.3375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.2, "execution": 0.1125, "correctness": 0.025, "active_groups": 4, "loss": -0.00805, "kl": 0.00043, "elapsed_s": 36.2}
+  [ROLLOUT e=3 s=55 p=1/4] task=vec_intersect_ha_04 rewards=[0.2, 0.2, 0.9, 0.9] (6.8s)
+  [ROLLOUT e=3 s=55 p=2/4] task=ras_rio_window_ndvi_05 rewards=[0.9, 0.9, 0.2, 0.2] (7.5s)
+  [ROLLOUT e=3 s=55 p=3/4] task=vec_intersect_ha_03 rewards=[0.5, 0.2, 0.2, 0.5] (6.6s)
+  [ROLLOUT e=3 s=55 p=4/4] task=ras_ndvi_array_04 rewards=[0.9, 0.0, 0.0, 0.5] (6.5s)
+[TRAIN e=3 s=55] {"phase": "train", "epoch": 3, "step": 55, "mean_reward": 0.45, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.15, "correctness": 0.125, "active_groups": 4, "loss": -0.01646, "kl": 0.00037, "elapsed_s": 42.8}
+  [ROLLOUT e=3 s=56 p=1/4] task=ras_rio_window_ndvi_01 rewards=[0.0, 0.2, 0.9, 0.2] (7.1s)
+  [ROLLOUT e=3 s=56 p=2/4] task=sql_make_valid_filter rewards=[0.0, 0.2, 0.0, 0.0] (6.6s)
+  [ROLLOUT e=3 s=56 p=3/4] task=crs_filter_km2_02 rewards=[0.5, 0.0, 0.5, 0.0] (6.5s)
+  [ROLLOUT e=3 s=56 p=4/4] task=crs_filter_km2_03 rewards=[0.9, 0.2, 0.2, 0.9] (6.3s)
+[TRAIN e=3 s=56] {"phase": "train", "epoch": 3, "step": 56, "mean_reward": 0.2938, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.125, "execution": 0.0938, "correctness": 0.075, "active_groups": 4, "loss": 0.0261, "kl": 0.00046, "elapsed_s": 39.7}
+  [ROLLOUT e=3 s=57 p=1/4] task=crs_area_ha_06 rewards=[0.2, 0.9, 0.2, 0.9] (8.1s)
+  [ROLLOUT e=3 s=57 p=2/4] task=vec_dissolve_region_02 rewards=[0.5, 0.9, 0.2, 0.0] (6.8s)
+  [ROLLOUT e=3 s=57 p=3/4] task=sql_centroid_coords rewards=[0.0, 0.0, 0.6, 0.9] (6.6s)
+  [ROLLOUT e=3 s=57 p=4/4] task=ras_ndwi_mean_06 rewards=[0.0, 0.9, 0.9, 0.9] (6.4s)
+[TRAIN e=3 s=57] {"phase": "train", "epoch": 3, "step": 57, "mean_reward": 0.5, "pass_rate": 0.0, "format": 0.0063, "syntax_api": 0.15, "execution": 0.1687, "correctness": 0.175, "active_groups": 4, "loss": 0.00876, "kl": 0.00046, "elapsed_s": 37.8}
+  [ROLLOUT e=3 s=58 p=1/4] task=sql_dissolve_by_biome rewards=[0.9, 0.9, 0.9, 0.2] (8.0s)
+  [ROLLOUT e=3 s=58 p=2/4] task=vec_sjoin_points_01 rewards=[0.2, 0.2, 0.0, 0.2] (6.5s)
+  [ROLLOUT e=3 s=58 p=3/4] task=ras_rio_window_ndvi_04 rewards=[0.2, 0.2, 0.2, 0.2] (6.6s)
+  [ROLLOUT e=3 s=58 p=4/4] task=vec_fix_invalid_gdf_04 rewards=[0.2, 0.0, 0.2, 0.3] (6.4s)
+[TRAIN e=3 s=58] {"phase": "train", "epoch": 3, "step": 58, "mean_reward": 0.3125, "pass_rate": 0.0, "format": 0.0063, "syntax_api": 0.175, "execution": 0.0562, "correctness": 0.075, "active_groups": 3, "loss": 0.0469, "kl": 0.00053, "elapsed_s": 33.7}
+  [ROLLOUT e=3 s=59 p=1/4] task=vec_fix_invalid_area_ha_01 rewards=[0.2, 0.5, 0.2, 0.0] (6.9s)
+  [ROLLOUT e=3 s=59 p=2/4] task=ras_rio_valid_area_ha_04 rewards=[0.2, 0.2, 0.2, 0.2] (6.8s)
+  [ROLLOUT e=3 s=59 p=3/4] task=vec_intersect_ha_05 rewards=[0.2, 0.5, 0.2, 0.2] (7.3s)
+  [ROLLOUT e=3 s=59 p=4/4] task=ras_ndvi_array_03 rewards=[0.2, 0.5, 0.2, 0.0] (6.6s)
+[TRAIN e=3 s=59] {"phase": "train", "epoch": 3, "step": 59, "mean_reward": 0.2313, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.175, "execution": 0.0562, "correctness": 0.0, "active_groups": 3, "loss": 0.01357, "kl": 0.00045, "elapsed_s": 41.2}
+  [ROLLOUT e=3 s=60 p=1/4] task=ras_nbr_mean_03 rewards=[0.2, 0.2, 0.9, 0.5] (6.7s)
+  [ROLLOUT e=3 s=60 p=2/4] task=vec_diff_alerts_ha_05 rewards=[0.2, 0.2, 0.2, 0.0] (7.5s)
+  [ROLLOUT e=3 s=60 p=3/4] task=crs_filter_km2_01 rewards=[0.2, 0.5, 0.9, 0.2] (6.3s)
+  [ROLLOUT e=3 s=60 p=4/4] task=ras_rio_valid_area_ha_02 rewards=[0.5, 0.2, 0.9, 0.2] (6.6s)
+[TRAIN e=3 s=60] {"phase": "train", "epoch": 3, "step": 60, "mean_reward": 0.375, "pass_rate": 0.0, "format": 0.0, "syntax_api": 0.1875, "execution": 0.1125, "correctness": 0.075, "active_groups": 4, "loss": -0.00611, "kl": 0.00045, "elapsed_s": 37.0}
+  [VAL 1/20] task=ras_nbr_mean_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=439 (2.9s)
+  [VAL 2/20] task=vec_fix_invalid_gdf_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=392 (2.5s)
+  [VAL 3/20] task=vec_dissolve_region_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=333 (2.2s)
+  [VAL 4/20] task=crs_point_buffer_ha_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=384 (2.5s)
+  [VAL 5/20] task=crs_line_length_km_01 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (3.2s)
+  [VAL 6/20] task=sql_buffer_transform score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=512 (3.1s)
+  [VAL 7/20] task=crs_area_ha_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=394 (2.5s)
+  [VAL 8/20] task=vec_fix_invalid_gdf_06 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=392 (2.5s)
+  [VAL 9/20] task=ras_ndvi_array_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=429 (2.7s)
+  [VAL 10/20] task=crs_point_buffer_ha_02 score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=313 (2.1s)
+  [VAL 11/20] task=crs_line_length_km_03 score=0.50 (fmt=0.0, syn=0.2, exe=0.3, cor=0.0) toks=404 (2.6s)
+  [VAL 12/20] task=vec_dissolve_region_03 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=333 (2.2s)
+  [VAL 13/20] task=ras_rio_window_ndvi_02 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=512 (3.2s)
+  [VAL 14/20] task=sql_line_length_km score=0.00 (fmt=0.0, syn=0.0, exe=0.0, cor=0.0) toks=512 (2.7s)
+  [VAL 15/20] task=ras_ndvi_array_02 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=429 (2.7s)
+  [VAL 16/20] task=ras_rio_window_ndvi_03 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=400 (2.7s)
+  [VAL 17/20] task=crs_gdf_area_col_01 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=271 (1.9s)
+  [VAL 18/20] task=vec_dissolve_region_04 score=0.90 (fmt=0.0, syn=0.2, exe=0.3, cor=0.4) toks=333 (2.2s)
+  [VAL 19/20] task=vec_fix_invalid_gdf_05 score=0.20 (fmt=0.0, syn=0.2, exe=0.0, cor=0.0) toks=392 (2.5s)
+  [VAL 20/20] task=ras_ndvi_veg_frac_01 score=0.50 (fmt=0.0, syn=0.2, exe=0.3, cor=0.0) toks=512 (3.0s)
+[VAL e=3 s=60] {"val_count": 20, "val_pass_at_1": 0.0, "val_mean_reward": 0.48, "val_format": 0.0, "val_syntax_api": 0.17, "val_execution": 0.15, "val_correctness": 0.16, "val_elapsed_s": 52.1, "phase": "val", "epoch": 3, "step": 60}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.67s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.67s/it]
+[GeoRL-TPU] Training complete! Final checkpoint saved to results/checkpoints/qwen25_coder_1_5b_grpo_tpu/final
+I0000 00:00:1796064398.955088  180544 compilation_cache.cc:356] Compilation cache evicted.
+I0000 00:00:1796064398.955130  180544 compilation_cache.cc:203] CompilationCache final stats: num_cache_reqs=12462781
+num_cache_hits=12415643 {99.6%}
+num_compilations=47138
+peak_compilation_memory_bytes=unknown
+

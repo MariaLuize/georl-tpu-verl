@@ -1,0 +1,693 @@
+{
+  "base": {
+    "label": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "elapsed_sec": 8.41,
+    "overall": {
+      "count": 20,
+      "pass_at_1": 0.0,
+      "mean_reward": 0.485,
+      "format_rate": 0.0,
+      "syntax_api_rate": 0.95,
+      "execution_rate": 0.45,
+      "correctness_rate": 0.4
+    },
+    "by_category": {
+      "crs_metric": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.4,
+        "format_rate": 0.0,
+        "syntax_api_rate": 0.8333,
+        "execution_rate": 0.3333,
+        "correctness_rate": 0.3333
+      },
+      "postgis_sql": {
+        "count": 2,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.2,
+        "format_rate": 0.0,
+        "syntax_api_rate": 1.0,
+        "execution_rate": 0.0,
+        "correctness_rate": 0.0
+      },
+      "raster_spectral": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.6,
+        "format_rate": 0.0,
+        "syntax_api_rate": 1.0,
+        "execution_rate": 0.6667,
+        "correctness_rate": 0.5
+      },
+      "vector_ops": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.55,
+        "format_rate": 0.0,
+        "syntax_api_rate": 1.0,
+        "execution_rate": 0.5,
+        "correctness_rate": 0.5
+      }
+    },
+    "records": [
+      {
+        "task_id": "ras_nbr_mean_02",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Extract the necessary data**: We need to extract the 'nir', 'swir', and 'nodata' from the given dictionary.\n2. **Filter out invalid pixels**: We need to filter out the pixels where 'nir' or 'swir' is equal to 'nodata' or zero.\n3. **Compute the NBR for valid pixels**: For each valid pixel, we compute the NBR using the formula `(nir - swir) / (nir + swir)`.\n4. **Calculate the mean of the valid NBRs**: Finally, we calculate the mean of the computed NBRs.\n\nHere's the Python code to achieve this:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the necessary data\n    nir = data['nir']\n    swir = data['swir']\n    nodata = data['nodata']\n    \n    # Filter out invalid pixels\n    valid_indices = np.where((nir != nodata) & (swir != nodata) & (nir != 0))\n    nir_valid = nir[valid_indices]\n    swir_valid = swir[valid_indices]\n    \n    # Compute the NBR for valid pixels\n    nbr_valid = (nir_valid - swir_valid) / (nir_valid + swir_valid)\n    \n    # Calculate the mean of the valid NBRs\n    mean_nbr = np.mean(nbr_valid)\n    \n    return mean_nbr\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200, 300], [400, 500, 600]]),\n    'swir': np.array([[50, 100, 150], [200, 250, 300]]),\n    'nodata': 0\n}\n\nresult = solve(data)\nprint(result)\n```\n\n### Explanation:\n- **Extracting Data**: We use `data['nir']`, `data['swir']`, and `data['nodata']` to get the respective 2D numpy arrays and the float scalar.\n- **Filtering Valid Pixels**: We use `np.where` to find indices where 'nir' and 'swir' are not equal to 'nodata' and not zero. This ensures that only valid pixels are considered.\n- **"
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_02",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `buffer(0)` is often used as a temporary solution for invalid geometries, but it may not always preserve the original shape.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete code snippet:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    if not invalid_geometries.empty:\n        # Using buffer(0) as a temporary solution for invalid geometries\n        data['geometry'] = data.apply(lambda x: make_valid(x.geometry), axis=1)\n    \n    # Ensure the CRS remains unchanged and the number of rows does not change\n    data = data.drop_duplicates(subset=['geometry']).reset_index(drop=True)\n    \n    return data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame with EPSG:31982\n# data = gpd.read_file('path_to_your_data.shp')\n# result = solve(data)\n```\n\n### Explanation:\n- **Step 1**: We first check for invalid geometries using `data.is_valid == False`.\n- **Step 2**: If there are any invalid geometries, we use `make_valid()` to repair them.\n- **Step 3**: After repairing, we drop duplicates based on the geometry column to ensure uniqueness and reset the index to maintain a clean DataFrame.\n- **Step 4**: Finally, we return the repaired GeoDataFrame.\n\nThis approach ensures that the original CRS and row count are preserved, and invalid geometries are repaired effectively."
+      },
+      {
+        "task_id": "vec_dissolve_region_01",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to make it easier to work with the resulting GeoDataFrame.\n\n4. **Return the dissolved GeoDataFrame**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame containing 'region', 'value', and geometry columns.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to make it easier to work with the resulting GeoDataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# result = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input and return a new GeoDataFrame that has been dissolved by the `region` column, with the `value` column summed up for each region. The index of the resulting GeoDataFrame will be reset to ensure it is suitable for further analysis or visualization."
+      },
+      {
+        "task_id": "crs_point_buffer_ha_06",
+        "category": "crs_metric",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (AttributeError): 'GeoSeries' object has no attribute 'dissolve'\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 700, in _worker_main\n    result = solve_fn(data_arg)\n             ^^^^^^^^^^^^^^^^^^\n  File \"<candidate>\", line 11, in solve\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/pandas/core/generic.py\", line 6434, in __getattr__\n    return object.__getattribute__(self, name)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'GeoSeries' object has no attribute 'dissolve'\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 (WGS84) to EPSG:32610 (NAD83 UTM Zone 10). This is done using the `to_crs()` method.\n\n2. **Create Buffers**: For each point, we create a 300-meter buffer. This can be done using the `buffer()` method with a distance of 300 meters.\n\n3. **Dissolve Buffers**: Since we want to avoid double-counting overlapping areas, we need to dissolve the buffers. This can be done using the `dissolve()` method on the GeoSeries of buffers.\n\n4. **Calculate Total Buffered Area**: Finally, we calculate the total area of the dissolved buffers in square meters and convert it to hectares.\n\nHere's the complete Python code to achieve this:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Step 1: Reproject the GeoDataFrame\n    data = data.to_crs(epsg=32610)\n    \n    # Step 2: Create Buffers\n    buffers = data.buffer(300)\n    \n    # Step 3: Dissolve Buffers\n    dissolved_buffers = buffers.dissolve()\n    \n    # Step 4: Calculate Total Buffered Area\n    total_area_sqm = dissolved_buffers.area.sum()\n    total_area_hectares = total_area_sqm / 10000\n    \n    return total_area_hectares\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame\n# result = solve(data)\n# print(result)\n```\n\nThis function will take a GeoDataFrame `data` as input, perform the required operations, and return the total buffered area in hectares."
+      },
+      {
+        "task_id": "crs_line_length_km_01",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the data**: Use `pyproj` to reproject the data from EPSG:4326 to EPSG:31982.\n\n3. **Calculate the total line length**: Use `shapely` to calculate the length of each line string and sum them up.\n\nHere is the complete solution:\n\n```python\nimport geopandas as gpd\nfrom pyproj import CRS\nfrom shapely.geometry import LineString\n\ndef solve(data):\n    # Define the source and target CRS\n    src_crs = CRS.from_epsg(4326)\n    tgt_crs = CRS.from_epsg(31982)\n    \n    # Reproject the data\n    data_reprojected = data.to_crs(tgt_crs)\n    \n    # Calculate the total line length\n    total_length_km = data_reprojected.length.sum() / 1000\n    \n    return total_length_km\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame with LineString geometries\n# result = solve(data)\n# print(result)\n```\n\n### Explanation:\n- **CRS Definition**: We define the source (`src_crs`) as EPSG:4326 and the target (`tgt_crs`) as EPSG:31982.\n- **Reprojection**: The `to_crs()` method is used to reproject the data from the source CRS to the target CRS.\n- **Length Calculation**: The `length` attribute of each geometry in the reprojected data frame gives the length of each line string. We sum these lengths and divide by 1000 to convert meters to kilometers.\n\nThis function will return the total line length in kilometers for the given GeoDataFrame."
+      },
+      {
+        "task_id": "sql_buffer_transform",
+        "category": "postgis_sql",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ValueError): If using all scalar values, you must pass an index\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 35, in <module>\n  File \"<candidate>\", line 5, in solve\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/geodataframe.py\", line 171, in __init__\n    super().__init__(data, *args, **kwargs)\nValueError: If using all scalar values, you must pass an index\n"
+        ],
+        "completion": "Let's break down the problem step-by-step:\n\n1. **Identify the required columns**: We need to transform the geometry column (`geom_col`) from its current SRID to the target SRID (`target_srid`). Additionally, we need to create a buffer around each transformed point with a radius of `radius_m`.\n\n2. **Construct the SQL query**:\n   - Use `ST_Transform` to convert the geometry column to the target SRID.\n   - Use `ST_Buffer` to create a buffer around the transformed geometry with the specified radius.\n\nHere's how you can implement this in Python using the `geopandas` library:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Convert the data dictionary into a GeoDataFrame\n    df = gpd.GeoDataFrame(data)\n    \n    # Define the target SRID\n    target_srid = data['target_srid']\n    \n    # Transform the geometry column to the target SRID\n    df['transformed_geom'] = df['geom_col'].to_crs(target_srid)\n    \n    # Create a buffer around each transformed geometry with the specified radius\n    df['buffered_geom'] = df['transformed_geom'].buffer(radius_m)\n    \n    # Construct the SQL query string\n    sql_query = \"\"\"\n    SELECT \n        ST_AsText(transformed_geom) AS transformed_geom,\n        ST_AsText(buffered_geom) AS buffered_geom\n    FROM \n        your_table_name;\n    \"\"\"\n    \n    return sql_query\n\n# Example usage\ndata = {\n    'table': 'your_table_name',\n    'geom_col': 'geom_column_name',\n    'target_srid': 4326,  # WGS84 SRID\n    'radius_m': 5000  # 5 km radius\n}\n\nsql_query = solve(data)\nprint(sql_query)\n```\n\n### Explanation:\n1. **Convert Data to GeoDataFrame**: The `gpd.GeoDataFrame` function is used to convert the dictionary into a GeoDataFrame, which allows for easy manipulation of spatial data.\n2. **Transform Geometry**: The `to_crs` method is used to transform the geometry column to the target SRID.\n3. **Create Buffer**: The `buffer` method is used to create a buffer around the transformed geometry with the specified radius.\n4. **Construct SQL Query**: A custom SQL query string is constructed to select the transformed and buffered geometries.\n\nMake sure to replace `'your_table_name'"
+      },
+      {
+        "task_id": "crs_area_ha_04",
+        "category": "crs_metric",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (CRSError): Input is not a CRS: CONVERSION[\"PROJ-based coordinate operation\",METHOD[\"PROJ-based operation method: +proj=utm +zone=22 +south +datum=WGS84 +units=m +no_defs\"]]\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 700, in _worker_main\n    result = solve_fn(data_arg)\n             ^^^^^^^^^^^^^^^^^^\n  File \"<candidate>\", line 11, in solve\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 605, in wrapped_gdf_to_crs\n    return orig_gdf_to_crs(self, crs=crs, epsg=epsg, inplace=inplace)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/geodataframe.py\", line 1884, in to_crs\n    geom = df.geometry.to_crs(crs=crs, epsg=epsg)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npyproj.exceptions.CRSError: Input is not a CRS: CONVERSION[\"PROJ-based coordinate operation\",METHOD[\"PROJ-based operation method: +proj=utm +zone=22 +south +datum=WGS84 +units=m +no_defs\"]]\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the GeoDataFrame**: Use `pyproj` to reproject the GeoDataFrame from EPSG:4326 to EPSG:32722.\n\n3. **Calculate the area of each polygon**: Use `shapely.geometry.Polygon.area` to calculate the area of each polygon.\n\n4. **Sum up the areas**: Sum all the calculated areas to get the total area in square meters.\n\n5. **Convert the area to hectares**: Since 1 hectare = 10,000 square meters, divide the total area by 10,000 to convert it to hectares.\n\nHere is the complete code:\n\n```python\nimport geopandas as gpd\nfrom pyproj import Proj, transform\nfrom shapely.geometry import Polygon\n\ndef solve(data):\n    # Define the source and target projections\n    src_proj = Proj(init='epsg:4326')\n    dst_proj = Proj(init='epsg:32722')\n\n    # Reproject the GeoDataFrame\n    data_reprojected = data.to_crs(dst_proj)\n\n    # Calculate the area of each polygon\n    areas = data_reprojected.geometry.apply(lambda geom: geom.area)\n\n    # Sum up the areas\n    total_area_sqm = areas.sum()\n\n    # Convert the area to hectares\n    total_area_hectares = total_area_sqm / 10000\n\n    return total_area_hectares\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame\n# result = solve(data)\n# print(result)\n```\n\nThis function will take a GeoDataFrame `data` in EPSG:4326, reproject it to EPSG:32722, calculate the total area in square meters, and then convert that area to hectares. The result is returned as a float."
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_06",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `buffer(0)` is often used as a temporary solution for invalid geometries, but it may not always preserve the original shape.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete code snippet:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    if not invalid_geometries.empty:\n        # Using buffer(0) as a temporary solution for invalid geometries\n        data['geometry'] = data.apply(lambda x: make_valid(x.geometry), axis=1)\n    \n    # Ensure the CRS remains unchanged and the number of rows does not change\n    data = data.drop_duplicates(subset=['geometry']).reset_index(drop=True)\n    \n    return data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame with EPSG:31982\n# data = gpd.read_file('path_to_your_data.shp')\n# result = solve(data)\n```\n\n### Explanation:\n- **Step 1**: We first check for invalid geometries using `data.is_valid == False`.\n- **Step 2**: If there are any invalid geometries, we use `make_valid()` to repair them.\n- **Step 3**: After repairing, we drop duplicates based on the geometry column to ensure uniqueness and reset the index to maintain a clean DataFrame.\n- **Step 4**: Finally, we return the repaired GeoDataFrame.\n\nThis approach ensures that the original CRS and row count are preserved, and invalid geometries are repaired effectively."
+      },
+      {
+        "task_id": "ras_ndvi_array_01",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `numpy` for handling the arrays and `pandas` for potentially more complex data manipulation if needed.\n\n2. **Extract the arrays from the dictionary**: We will extract the 'nir', 'red', and 'nodata' arrays from the given dictionary.\n\n3. **Compute the NDVI array**: We will calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n4. **Mask invalid pixels**: We will mask any pixel where `nir == nodata`, `red == nodata`, or `(nir + red) == 0` to `np.nan`.\n\n5. **Return the result**: Finally, we will return the computed NDVI array.\n\nHere is the complete solution in a single Python code block:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the arrays from the dictionary\n    nir = data['nir']\n    red = data['red']\n    nodata = data['nodata']\n    \n    # Compute the NDVI array\n    ndvi = (nir - red) / (nir + red)\n    \n    # Mask invalid pixels\n    ndvi[nir == nodata] = np.nan\n    ndvi[red == nodata] = np.nan\n    ndvi[(nir + red) == 0] = np.nan\n    \n    return ndvi.astype(np.float64)\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 150], [250, 350]]),\n    'nodata': 999\n}\n\nresult = solve(data)\nprint(result)\n```\n\nThis code snippet defines the `solve` function that takes a dictionary `data` as input and returns the computed NDVI array. The example usage demonstrates how to use this function with a sample dataset."
+      },
+      {
+        "task_id": "crs_point_buffer_ha_02",
+        "category": "crs_metric",
+        "total_score": 0.0,
+        "format_score": 0.0,
+        "syntax_api_score": 0.0,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Missing top-level `def solve(data):` function definition.",
+          "Execution failed (NameError): name 'data' is not defined\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 6, in <module>\nNameError: name 'data' is not defined\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 to EPSG:31983.\n2. **Create Buffers**: For each point, we create a buffer with a radius of 750 meters.\n3. **Dissolve Buffers**: Since we want to avoid double-counting overlapping areas, we dissolve (or union) all the buffers.\n4. **Calculate Area**: Finally, we calculate the total area of the dissolved buffer.\n\nHere is the Python code to achieve this:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import Point\n\n# Assuming 'data' is your GeoDataFrame with point geometries in EPSG:4326\n# Convert to EPSG:31983\ndata = data.to_crs(epsg=31983)\n\n# Create buffers with radius 750 meters\nbuffers = data.buffer(750)\n\n# Dissolve the buffers\ndissolved_buffers = buffers.dissolve()\n\n# Calculate the total area in hectares\ntotal_area_hectares = dissolved_buffers.area / 10000  # Convert square meters to hectares\n\nprint(total_area_hectares)\n```\n\nThis code snippet will output the total buffered area in hectares for the given GeoDataFrame."
+      },
+      {
+        "task_id": "crs_line_length_km_03",
+        "category": "crs_metric",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (TypeError): transform() missing 1 required positional argument: 'y'\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 700, in _worker_main\n    result = solve_fn(data_arg)\n             ^^^^^^^^^^^^^^^^^^\n  File \"<candidate>\", line 11, in solve\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/geodataframe.py\", line 2034, in apply\n    result = super().apply(\n             ^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/pandas/core/frame.py\", line 15427, in apply\n    return op.apply().__finalize__(self, method=\"apply\")\n           ^^^^^^^^^^\nTypeError: transform() missing 1 required positional argument: 'y'\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the data**: Use `pyproj` to reproject the data from EPSG:4326 to EPSG:32722.\n\n3. **Calculate the total line length**: Use `shapely` to calculate the length of each line string and sum them up.\n\nHere's the complete code:\n\n```python\nimport geopandas as gpd\nfrom pyproj import Proj, transform\nfrom shapely.geometry import LineString\n\ndef solve(data):\n    # Define the source and target projections\n    src_proj = Proj(init='epsg:4326')\n    tgt_proj = Proj(init='epsg:32722')\n\n    # Reproject the data\n    data['geometry'] = data.apply(lambda row: transform(src_proj, tgt_proj, row['geometry']), axis=1)\n\n    # Calculate the total line length\n    total_length_km = data['geometry'].length.sum() / 1000  # Convert meters to kilometers\n\n    return total_length_km\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame with LineString geometries\n# result = solve(data)\n# print(result)\n```\n\n### Explanation:\n- **Proj Initialization**: We define the source (`src_proj`) and target (`tgt_proj`) projections using `Proj`.\n- **Transformation**: The `transform` function from `pyproj` is used to reproject each geometry from EPSG:4326 to EPSG:32722.\n- **Length Calculation**: The `length` attribute of each `LineString` geometry is calculated, and these lengths are summed up.\n- **Conversion to Kilometers**: Finally, we divide the total length by 1000 to convert meters to kilometers.\n\nThis approach ensures that the data is correctly reprojected and the total line length is accurately computed."
+      },
+      {
+        "task_id": "vec_dissolve_region_03",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to make it easier to work with the resulting GeoDataFrame.\n\n4. **Return the dissolved GeoDataFrame**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame containing 'region', 'value', and geometry columns.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to make it easier to work with the resulting GeoDataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# result = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input and return a new GeoDataFrame that has been dissolved by the `region` column, with the `value` column summed up for each region. The index of the resulting GeoDataFrame will be reset to ensure it is suitable for further analysis or visualization."
+      },
+      {
+        "task_id": "ras_rio_window_ndvi_02",
+        "category": "raster_spectral",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (RasterioIOError): path_to_your_raster.tif: No such file or directory\nTraceback (most recent call last):\n  File \"rasterio/_base.pyx\", line 322, in rasterio._base.DatasetBase.__init__\n  File \"rasterio/_base.pyx\", line 234, in rasterio._base.open_dataset\n  File \"rasterio/_err.pyx\", line 359, in rasterio._err.exc_wrap_pointer\nrasterio._err.CPLE_OpenFailedError: path_to_your_raster.tif: No such file or directory\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 21, in <module>\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/env.py\", line 464, in wrapper\n    return f(*args, **kwds)\n           ^^^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/__init__.py\", line 367, in open\n    dataset = DatasetReader(path, driver=driver, sharing=sharing, thread_safe=thread_safe, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nrasterio.errors.RasterioIOError: path_to_your_raster.tif: No such file or directory\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Read the raster data**: Use `rasterio.read()` to load the specified window from the dataset.\n2. **Mask nodata and zero-denominator pixels**: Apply masks to the Red and NIR bands where the values are `data.nodata`.\n3. **Compute NDVI**: Calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n4. **Return the result**: Convert the result to a 2D float64 numpy array.\n\nHere is the corresponding Python code:\n\n```python\nimport rasterio\nimport numpy as np\n\ndef solve(data):\n    # Read the specified window from the dataset\n    red_band = data.read(3)[..., Window(col_off=8, row_off=0, width=16, height=16)]\n    nir_band = data.read(4)[..., Window(col_off=8, row_off=0, width=16, height=16)]\n    \n    # Mask nodata and zero-denominator pixels\n    mask_red = ~np.isclose(red_band, data.nodata)\n    mask_nir = ~np.isclose(nir_band, data.nodata)\n    \n    # Compute NDVI\n    ndvi = (nir_band[mask_red] - red_band[mask_red]) / (nir_band[mask_red] + red_band[mask_red])\n    ndvi[mask_nir] = np.nan\n    \n    # Return the result as a 2D float64 numpy array\n    return ndvi.astype(np.float64)\n\n# Example usage:\nwith rasterio.open('path_to_your_raster.tif') as src:\n    data = src.read()\n    result = solve(data)\n```\n\n### Explanation:\n- **Reading the Data**: The `read()` method of the `rasterio.DatasetReader` object is used to extract the specified window from each band. The `Window` class is used to define the region of interest.\n- **Masking Nodata**: The `~np.isclose()` function is used to create boolean masks that identify cells where the pixel value is not equal to `data.nodata`. This ensures that we do not include nodata values in our calculations.\n- **Computing NDVI**: The NDVI calculation is performed on the masked arrays.\n- **Returning the Result**: The final NDVI array is converted to a 2D float64 numpy array and returned.\n\nThis approach ensures that the computation is accurate and"
+      },
+      {
+        "task_id": "sql_line_length_km",
+        "category": "postgis_sql",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ValueError): If using all scalar values, you must pass an index\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 28, in <module>\n  File \"<candidate>\", line 5, in solve\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/geodataframe.py\", line 171, in __init__\n    super().__init__(data, *args, **kwargs)\nValueError: If using all scalar values, you must pass an index\n"
+        ],
+        "completion": "Let's approach this problem step-by-step:\n\n1. **Understand the Task**: We need to transform all rivers (represented by the geometry column specified in `geom_col`) from their current SRID to the target SRID specified in `target_srid`. Additionally, we need to compute the total length of these rivers in kilometers.\n\n2. **Identify Relevant Functions**:\n   - `ST_Transform`: This function is used to transform geometries from one SRID to another.\n   - `ST_Length`: This function calculates the length of a geometry in meters.\n\n3. **Construct the Query**:\n   - Use `ST_Transform` to convert the geometry to the target SRID.\n   - Use `ST_Length` to calculate the length in meters.\n   - Divide the length in meters by 1000 to get the length in kilometers.\n\n4. **Formulate the SQL Query**:\n   - Start with the `SELECT` statement to specify the output columns.\n   - Use `ST_Transform` on the geometry column to transform it.\n   - Use `ST_Length` on the transformed geometry to get the length in meters.\n   - Divide the length in meters by 1000 to get the length in kilometers.\n   - Use `GROUP BY` to aggregate the results by the table name.\n\nHere's how you can implement this in Python using the `geopandas` library:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Convert the data dictionary into a GeoDataFrame\n    gdf = gpd.GeoDataFrame(data)\n    \n    # Define the SQL query\n    sql_query = f\"\"\"\n    SELECT \n        t.table AS table_name,\n        ST_Transform(t.geom_col, {data['target_srid']}) AS geom_col_transformed,\n        ST_Length(ST_Transform(t.geom_col, {data['target_srid']})) / 1000.0 AS length_km\n    FROM \n        {data['table']} AS t\n    GROUP BY \n        t.table;\n    \"\"\"\n    \n    return sql_query\n\n# Example usage\ndata = {\n    'table': 'rivers',\n    'geom_col': 'geometry',\n    'target_srid': 4326\n}\n\nprint(solve(data))\n```\n\nThis code snippet will generate a SQL query string that performs the required transformations and calculations. The `gpd.GeoDataFrame` is used to handle the spatial data efficiently, and the `ST_Transform"
+      },
+      {
+        "task_id": "ras_ndvi_array_02",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `numpy` for handling the arrays and `pandas` for potentially more complex data manipulation if needed.\n\n2. **Extract the arrays from the dictionary**: We will extract the 'nir', 'red', and 'nodata' arrays from the given dictionary.\n\n3. **Compute the NDVI array**: We will calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n4. **Mask invalid pixels**: We will mask any pixel where `nir == nodata`, `red == nodata`, or `(nir + red) == 0` to `np.nan`.\n\n5. **Return the result**: Finally, we will return the computed NDVI array.\n\nHere is the complete solution in a single Python code block:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the arrays from the dictionary\n    nir = data['nir']\n    red = data['red']\n    nodata = data['nodata']\n    \n    # Compute the NDVI array\n    ndvi = (nir - red) / (nir + red)\n    \n    # Mask invalid pixels\n    ndvi[nir == nodata] = np.nan\n    ndvi[red == nodata] = np.nan\n    ndvi[(nir + red) == 0] = np.nan\n    \n    return ndvi.astype(np.float64)\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 150], [250, 350]]),\n    'nodata': 999\n}\n\nresult = solve(data)\nprint(result)\n```\n\nThis code snippet defines the `solve` function that takes a dictionary `data` as input and returns the computed NDVI array. The example usage demonstrates how to use this function with a sample dataset."
+      },
+      {
+        "task_id": "ras_rio_window_ndvi_03",
+        "category": "raster_spectral",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (RasterioIOError): path_to_your_raster.tif: No such file or directory\nTraceback (most recent call last):\n  File \"rasterio/_base.pyx\", line 322, in rasterio._base.DatasetBase.__init__\n  File \"rasterio/_base.pyx\", line 234, in rasterio._base.open_dataset\n  File \"rasterio/_err.pyx\", line 359, in rasterio._err.exc_wrap_pointer\nrasterio._err.CPLE_OpenFailedError: path_to_your_raster.tif: No such file or directory\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 20, in <module>\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/env.py\", line 464, in wrapper\n    return f(*args, **kwds)\n           ^^^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/__init__.py\", line 367, in open\n    dataset = DatasetReader(path, driver=driver, sharing=sharing, thread_safe=thread_safe, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nrasterio.errors.RasterioIOError: path_to_your_raster.tif: No such file or directory\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Read the specified window from the rasterio dataset**:\n   We need to extract the specified window from the dataset.\n\n2. **Mask nodata values**:\n   Replace any pixel value that is equal to `data.nodata` with `np.nan`.\n\n3. **Compute NDVI**:\n   Calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n4. **Return the result**:\n   Return the computed NDVI as a 2D numpy array.\n\nHere's how you can implement this in Python using `rasterio`:\n\n```python\nimport rasterio\nimport numpy as np\n\ndef solve(data):\n    # Step 1: Read the specified window\n    window = rasterio.windows.Window(col_off=0, row_off=4, width=16, height=16)\n    red_band = data.read(3, window=window)\n    nir_band = data.read(4, window=window)\n\n    # Step 2: Mask nodata values\n    red_band[red_band == data.nodata] = np.nan\n    nir_band[nir_band == data.nodata] = np.nan\n\n    # Step 3: Compute NDVI\n    ndvi = (nir_band - red_band) / (nir_band + red_band)\n\n    return ndvi\n\n# Example usage:\nwith rasterio.open('path_to_your_raster.tif') as src:\n    data = src.read()\n    result = solve(data)\n```\n\n### Explanation:\n- **Reading the Window**: The `rasterio.windows.Window` class is used to define the window of interest.\n- **Masking Nodata**: The `== data.nodata` condition checks for nodata values and replaces them with `np.nan`.\n- **Computing NDVI**: The formula `(nir_band - red_band) / (nir_band + red_band)` computes the NDVI.\n- **Returning the Result**: The computed NDVI is returned as a 2D numpy array.\n\nThis function will correctly handle the specified window, mask nodata values, and compute the NDVI while returning the result as required."
+      },
+      {
+        "task_id": "crs_gdf_area_col_01",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 to EPSG:31982.\n2. **Calculate the Area**: For each polygon, we calculate its area in square meters using the `area` attribute of the geometry column.\n3. **Add the Area Column**: We add a new column `area_m2` to the GeoDataFrame with the calculated areas.\n\nHere is the Python code to achieve this:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Step 1: Reproject the GeoDataFrame\n    reprojected_data = data.to_crs(epsg=31982)\n    \n    # Step 2: Calculate the Area\n    reprojected_data['area_m2'] = reprojected_data.geometry.area\n    \n    return reprojected_data\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame in EPSG:4326\n# result = solve(data)\n```\n\nThis function takes a GeoDataFrame `data` as input, reprojects it to EPSG:31982, calculates the area of each polygon in square meters, and returns the modified GeoDataFrame with an additional column `area_m2`."
+      },
+      {
+        "task_id": "vec_dissolve_region_04",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to make it easier to work with the resulting GeoDataFrame.\n\n4. **Return the dissolved GeoDataFrame**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame containing 'region', 'value', and geometry columns.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to make it easier to work with the resulting GeoDataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# result = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input and return a new GeoDataFrame that has been dissolved by the `region` column, with the `value` column summed up for each region. The index of the resulting GeoDataFrame will be reset to ensure it is suitable for further analysis or visualization."
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_05",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `buffer(0)` is often used as a temporary solution for invalid geometries, but it may not always preserve the original shape.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete code snippet:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    if not invalid_geometries.empty:\n        # Using buffer(0) as a temporary solution for invalid geometries\n        data['geometry'] = data.apply(lambda x: make_valid(x.geometry), axis=1)\n    \n    # Ensure the CRS remains unchanged and the number of rows does not change\n    data = data.drop_duplicates(subset=['geometry']).reset_index(drop=True)\n    \n    return data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame with EPSG:31982\n# data = gpd.read_file('path_to_your_data.shp')\n# result = solve(data)\n```\n\n### Explanation:\n- **Step 1**: We first check for invalid geometries using `data.is_valid == False`.\n- **Step 2**: If there are any invalid geometries, we use `make_valid()` to repair them.\n- **Step 3**: After repairing, we drop duplicates based on the geometry column to ensure uniqueness and reset the index to maintain a clean DataFrame.\n- **Step 4**: Finally, we return the repaired GeoDataFrame.\n\nThis approach ensures that the original CRS and row count are preserved, and invalid geometries are repaired effectively."
+      },
+      {
+        "task_id": "ras_ndvi_veg_frac_01",
+        "category": "raster_spectral",
+        "total_score": 0.5,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Expected value 0.584442 (\u00b10.0001), got 1.000000."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Extract Valid Pixels**: We need to identify which pixels in the arrays are not `nodata` and do not have `nir + red == 0`.\n\n2. **Compute NDVI**: For each valid pixel, calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n3. **Count Valid Pixels with NDVI > 0.3**: Count how many of these calculated NDVI values are greater than 0.3.\n\n4. **Return Fraction**: Calculate the fraction of valid pixels that meet the condition.\n\nHere is the corresponding Python code:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract arrays from data dictionary\n    nir = data['nir']\n    red = data['red']\n    \n    # Initialize counters\n    total_valid_pixels = 0\n    valid_pixels_with_ndvi_greater_than_0_3 = 0\n    \n    # Iterate over each pixel\n    for i in range(nir.shape[0]):\n        for j in range(nir.shape[1]):\n            if nir[i, j] != data['nodata'] and red[i, j] != data['nodata']:\n                ndvi = (nir[i, j] - red[i, j]) / (nir[i, j] + red[i, j])\n                \n                if ndvi > 0.3:\n                    valid_pixels_with_ndvi_greater_than_0_3 += 1\n                    total_valid_pixels += 1\n    \n    # Return the fraction of valid pixels with NDVI > 0.3\n    if total_valid_pixels == 0:\n        return 0.0\n    else:\n        return valid_pixels_with_ndvi_greater_than_0_3 / total_valid_pixels\n\n# Example usage\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 60], [70, 80]]),\n    'nodata': 999\n}\n\nresult = solve(data)\nprint(result)\n```\n\n### Explanation:\n- **Data Extraction**: The function extracts the NIR and RED arrays from the input dictionary.\n- **Counter Initialization**: Two counters, `total_valid_pixels` and `valid_pixels_with_ndvi_greater_than_0_3`, are initialized to keep track of the number of valid pixels and those"
+      }
+    ]
+  },
+  "tuned": {
+    "label": "results/checkpoints/qwen25_coder_1_5b_grpo_tpu/best",
+    "elapsed_sec": 8.05,
+    "overall": {
+      "count": 20,
+      "pass_at_1": 0.0,
+      "mean_reward": 0.575,
+      "format_rate": 0.0,
+      "syntax_api_rate": 0.8,
+      "execution_rate": 0.65,
+      "correctness_rate": 0.55
+    },
+    "by_category": {
+      "crs_metric": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.6,
+        "format_rate": 0.0,
+        "syntax_api_rate": 0.6667,
+        "execution_rate": 0.6667,
+        "correctness_rate": 0.6667
+      },
+      "postgis_sql": {
+        "count": 2,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.15,
+        "format_rate": 0.0,
+        "syntax_api_rate": 0.0,
+        "execution_rate": 0.5,
+        "correctness_rate": 0.0
+      },
+      "raster_spectral": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.7167,
+        "format_rate": 0.0,
+        "syntax_api_rate": 1.0,
+        "execution_rate": 0.8333,
+        "correctness_rate": 0.6667
+      },
+      "vector_ops": {
+        "count": 6,
+        "pass_at_1": 0.0,
+        "mean_reward": 0.55,
+        "format_rate": 0.0,
+        "syntax_api_rate": 1.0,
+        "execution_rate": 0.5,
+        "correctness_rate": 0.5
+      }
+    },
+    "records": [
+      {
+        "task_id": "ras_nbr_mean_02",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Extract the necessary data**: We need to extract the 'nir', 'swir', and 'nodata' from the given dictionary.\n2. **Filter out invalid pixels**: We need to filter out the pixels where 'nir' or 'swir' is equal to 'nodata' or zero.\n3. **Compute the NBR for valid pixels**: For each valid pixel, we compute the NBR using the formula `(nir - swir) / (nir + swir)`.\n4. **Calculate the mean of the valid NBRs**: Finally, we calculate the mean of the computed NBRs.\n\nHere's the Python code to achieve this:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the necessary data\n    nir = data['nir']\n    swir = data['swir']\n    nodata = data['nodata']\n    \n    # Filter out invalid pixels\n    valid_indices = np.where((nir != nodata) & (swir != nodata) & (nir != 0))\n    nir_valid = nir[valid_indices]\n    swir_valid = swir[valid_indices]\n    \n    # Compute the NBR for valid pixels\n    nbr_valid = (nir_valid - swir_valid) / (nir_valid + swir_valid)\n    \n    # Calculate the mean of the valid NBRs\n    mean_nbr = np.mean(nbr_valid)\n    \n    return mean_nbr\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200, 300], [400, 500, 600]]),\n    'swir': np.array([[50, 100, 150], [200, 250, 300]]),\n    'nodata': 0\n}\n\nresult = solve(data)\nprint(result)\n```\n\nThis code will output the mean normalized burn ratio (`NBR`) over the valid pixels in the input data."
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_02",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `make_valid()` is generally preferred as it preserves the original shape and orientation of the geometry, whereas `buffer(0)` can create new points at the boundary if the geometry is not already closed.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete solution:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    repaired_geometries = []\n    for geom in invalid_geometries.geometry:\n        try:\n            # Try making valid first\n            repaired_geom = make_valid(geom)\n        except Exception as e:\n            # If make_valid fails, buffer the geometry\n            repaired_geom = geom.buffer(0)\n        \n        # Append the repaired geometry to the list\n        repaired_geometries.append(repaired_geom)\n    \n    # Create a new GeoDataFrame with the repaired geometries\n    repaired_data = gpd.GeoDataFrame(geometry=repaired_geometries, crs=data.crs)\n    \n    return repaired_data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame\n# repaired_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data`, check for invalid geometries, repair them using `make_valid()`, and return a new GeoDataFrame with the repaired geometries. The CRS and row count of the original DataFrame are preserved."
+      },
+      {
+        "task_id": "vec_dissolve_region_01",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to get a clean DataFrame.\n\n4. **Return the result**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame with columns 'region', 'value'.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to get a clean DataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# dissolved_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input, perform the required operations, and return the dissolved GeoDataFrame."
+      },
+      {
+        "task_id": "crs_point_buffer_ha_06",
+        "category": "crs_metric",
+        "total_score": 0.0,
+        "format_score": 0.0,
+        "syntax_api_score": 0.0,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Missing top-level `def solve(data):` function definition.",
+          "Execution failed (NameError): name 'data' is not defined\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 6, in <module>\nNameError: name 'data' is not defined\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 (WGS84) to EPSG:32610 (NAD83 UTM Zone 10).\n2. **Create Buffers**: For each point, we will create a 300-meter buffer.\n3. **Dissolve Buffers**: Since we want to avoid double-counting overlapping areas, we will dissolve these buffers.\n4. **Calculate Total Area**: Finally, we will calculate the total area of the dissolved buffers in hectares.\n\nHere is the Python code to achieve this:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import Point\n\n# Assuming 'data' is your GeoDataFrame with point geometries in EPSG:4326\n# Convert to EPSG:32610\ndata = data.to_crs(epsg=32610)\n\n# Create buffers for each point\nbuffers = data.buffer(300)\n\n# Dissolve buffers to avoid double-counting overlapping areas\ndissolved_buffers = buffers.dissolve()\n\n# Calculate the total area in hectares\ntotal_area_hectares = dissolved_buffers.area / 10000  # Convert square meters to hectares\n\nprint(total_area_hectares)\n```\n\nThis code snippet performs the required operations on the GeoDataFrame and prints the total buffered area in hectares."
+      },
+      {
+        "task_id": "crs_line_length_km_01",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the data**: Use `pyproj` to reproject the data from EPSG:4326 to EPSG:31982.\n\n3. **Calculate the total line length**: Use `shapely` to calculate the length of each line string and sum them up.\n\nHere is the complete code:\n\n```python\nimport geopandas as gpd\nfrom pyproj import CRS\nfrom shapely.geometry import LineString\n\ndef solve(data):\n    # Define the source and target CRS\n    src_crs = CRS.from_epsg(4326)\n    tgt_crs = CRS.from_epsg(31982)\n    \n    # Reproject the data\n    data_reprojected = data.to_crs(tgt_crs)\n    \n    # Calculate the total line length\n    total_length_km = data_reprojected.length.sum() / 1000\n    \n    return total_length_km\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame with LineString geometries\n# result = solve(data)\n# print(result)\n```\n\n### Explanation:\n- **CRS Definition**: We define the source (`src_crs`) as EPSG:4326 and the target (`tgt_crs`) as EPSG:31982.\n- **Reprojection**: The `to_crs()` method is used to reproject the data from the source CRS to the target CRS.\n- **Length Calculation**: The `length` attribute of each geometry in the reprojected data frame gives the length of each line string. We sum these lengths and divide by 1000 to convert meters to kilometers.\n\nThis function will return the total line length in kilometers for the given GeoDataFrame."
+      },
+      {
+        "task_id": "sql_buffer_transform",
+        "category": "postgis_sql",
+        "total_score": 0.3,
+        "format_score": 0.0,
+        "syntax_api_score": 0.0,
+        "execution_score": 0.3,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Hallucinated or unsupported module import: `sqlite3`.",
+          "Missing required PostGIS function `ST_Buffer`."
+        ],
+        "completion": "Let's approach this problem step-by-step:\n\n1. **Understand the Task**: We need to transform the geometry of station points from their current SRID to a target SRID using `ST_Transform`. Then, we need to create a buffer around these transformed points with a specified radius in meters.\n\n2. **Identify Relevant Functions**:\n   - `ST_Transform`: This function is used to change the SRID of a geometry.\n   - `ST_Buffer`: This function is used to create a buffer around a geometry.\n\n3. **Construct the Query**:\n   - Start by selecting the geometry column (`geom_col`) from the table.\n   - Use `ST_Transform` to change the SRID of the geometry to the target SRID.\n   - Use `ST_Buffer` to create a buffer around the transformed geometry with the specified radius.\n\n4. **Formulate the SQL Query**:\n   - The query will look something like this:\n     ```sql\n     SELECT ST_Transform(geom_col, target_srid) AS transformed_geom\n     FROM table\n     WHERE ST_Distance(ST_Transform(geom_col, target_srid), geom_col) <= radius_m;\n     ```\n\n5. **Implement the Solution**:\n   - We'll use Python's `sqlite3` module to execute the SQL query.\n\nHere's the complete Python code block implementing the solution:\n\n```python\nimport sqlite3\n\ndef solve(data):\n    # Extracting data from the input dictionary\n    table = data['table']\n    geom_col = data['geom_col']\n    target_srid = data['target_srid']\n    radius_m = data['radius_m']\n\n    # Constructing the SQL query\n    sql_query = f\"\"\"\n    SELECT ST_Transform({geom_col}, {target_srid}) AS transformed_geom\n    FROM {table}\n    WHERE ST_Distance(ST_Transform({geom_col}, {target_srid}), {geom_col}) <= {radius_m};\n    \"\"\"\n\n    # Returning the constructed SQL query\n    return sql_query\n\n# Example usage\ndata = {\n    'table': 'stations',\n    'geom_col': 'geom',\n    'target_srid': 4326,\n    'radius_m': 1000\n}\n\nprint(solve(data))\n```\n\nThis code defines a function `solve` that takes a dictionary `data` as input and returns a PostGIS SQL query string based on the provided parameters. The example usage demonstrates how to call the function with sample"
+      },
+      {
+        "task_id": "crs_area_ha_04",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the GeoDataFrame**: Use `pyproj` to reproject the GeoDataFrame from EPSG:4326 to EPSG:32722.\n\n3. **Calculate the area of each polygon**: Use `shapely.geometry.Polygon.area` to calculate the area of each polygon.\n\n4. **Sum up the areas**: Sum all the calculated areas to get the total area in square meters.\n\n5. **Convert the area to hectares**: Since 1 hectare = 10000 square meters, divide the total area by 10000 to convert it to hectares.\n\nHere is the complete code:\n\n```python\nimport geopandas as gpd\nfrom pyproj import CRS\nfrom shapely.geometry import Polygon\n\ndef solve(data):\n    # Step 1: Reproject the GeoDataFrame\n    data_reprojected = data.to_crs(CRS.from_epsg(32722))\n    \n    # Step 2: Calculate the area of each polygon\n    areas = data_reprojected.geometry.apply(lambda geom: geom.area)\n    \n    # Step 3: Sum up the areas\n    total_area_sqm = areas.sum()\n    \n    # Step 4: Convert the area to hectares\n    total_area_hectares = total_area_sqm / 10000\n    \n    return total_area_hectares\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame\n# result = solve(data)\n# print(result)\n```\n\nThis function will take a GeoDataFrame `data` in EPSG:4326, reproject it to EPSG:32722, calculate the total area in hectares, and return that value."
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_06",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `make_valid()` is generally preferred as it preserves the original shape and orientation of the geometry, whereas `buffer(0)` can create new points at the boundary if the geometry is not already closed.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete solution:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    repaired_geometries = []\n    for geom in invalid_geometries.geometry:\n        try:\n            # Try making valid first\n            repaired_geom = make_valid(geom)\n        except Exception as e:\n            # If make_valid fails, buffer the geometry\n            repaired_geom = geom.buffer(0)\n        \n        # Append the repaired geometry to the list\n        repaired_geometries.append(repaired_geom)\n    \n    # Create a new GeoDataFrame with the repaired geometries\n    repaired_data = gpd.GeoDataFrame(geometry=repaired_geometries, crs=data.crs)\n    \n    return repaired_data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame\n# repaired_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data`, check for invalid geometries, repair them using `make_valid()`, and return a new GeoDataFrame with the repaired geometries. The CRS and row count of the original DataFrame are preserved."
+      },
+      {
+        "task_id": "ras_ndvi_array_01",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `numpy` for handling the arrays and `pandas` for potentially more complex data manipulation if needed.\n\n2. **Extract the arrays from the dictionary**: We will extract the 'nir', 'red', and 'nodata' arrays from the given dictionary.\n\n3. **Compute the NDVI array**: We will use element-wise operations to calculate the NDVI. If any of the conditions for masking (`nir == nodata`, `red == nodata`, or `(nir + red) == 0`) are met, we will set the corresponding elements in the NDVI array to `np.nan`.\n\n4. **Return the result**: Finally, we will return the computed NDVI array.\n\nHere is the complete solution:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the arrays from the dictionary\n    nir = data['nir']\n    red = data['red']\n    nodata = data['nodata']\n    \n    # Compute the NDVI array\n    ndvi = (nir - red) / (nir + red)\n    \n    # Mask pixels where nir == nodata, red == nodata, or (nir + red) == 0\n    mask = (nir == nodata) | (red == nodata) | ((nir + red) == 0)\n    ndvi[mask] = np.nan\n    \n    return ndvi.astype(np.float64)\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 150], [250, 350]]),\n    'nodata': 0\n}\n\nresult = solve(data)\nprint(result)\n```\n\nThis code snippet defines the `solve` function that takes a dictionary `data` as input and returns the computed NDVI array as a float64 2D numpy array, with masked values set to `np.nan`."
+      },
+      {
+        "task_id": "crs_point_buffer_ha_02",
+        "category": "crs_metric",
+        "total_score": 0.0,
+        "format_score": 0.0,
+        "syntax_api_score": 0.0,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Missing top-level `def solve(data):` function definition.",
+          "Execution failed (DataSourceError): path_to_your_data.shp: No such file or directory\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 5, in <module>\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/io/file.py\", line 322, in _read_file\n    return _read_file_pyogrio(\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/geopandas/io/file.py\", line 582, in _read_file_pyogrio\n    return pyogrio.read_dataframe(path_or_bytes, bbox=bbox, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npyogrio.errors.DataSourceError: path_to_your_data.shp: No such file or directory\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 to EPSG:31983.\n2. **Create Buffers**: For each point, we create a 750-meter buffer.\n3. **Dissolve Buffers**: Since we want to avoid double-counting overlapping areas, we dissolve (or union) all the buffers.\n4. **Calculate Area**: Finally, we calculate the total area of the dissolved buffer in hectares.\n\nHere is the Python code to achieve this:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import Point\n\n# Step 1: Reproject the GeoDataFrame\ndata = gpd.read_file('path_to_your_data.shp')  # Replace with your file path\ndata = data.to_crs(epsg=31983)\n\n# Step 2: Create Buffers\nbuffer_distance = 750  # in meters\nbuffers = data.buffer(buffer_distance)\n\n# Step 3: Dissolve Buffers\ndissolved_buffers = buffers.dissolve()\n\n# Step 4: Calculate Area\ntotal_area_hectares = dissolved_buffers.area / 10000  # Convert square meters to hectares\n\nprint(total_area_hectares)\n```\n\n### Explanation:\n- **Reading Data**: The GeoDataFrame `data` is read from a shapefile. You should replace `'path_to_your_data.shp'` with the actual path to your shapefile.\n- **Reprojection**: The data is reprojected to EPSG:31983 using the `to_crs()` method.\n- **Creating Buffers**: Each point in the data is buffered by 750 meters using the `buffer()` method.\n- **Dissolving Buffers**: The buffers are dissolved into a single geometry using the `dissolve()` method.\n- **Calculating Area**: The area of the dissolved buffer is calculated in square meters and then converted to hectares by dividing by 10,000.\n\nThis approach ensures that overlapping areas are correctly handled and the total buffered area is accurately computed."
+      },
+      {
+        "task_id": "crs_line_length_km_03",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas`, `pyproj`, and `shapely`.\n\n2. **Reproject the data**: Use `pyproj` to reproject the data from EPSG:4326 to EPSG:32722.\n\n3. **Calculate the total line length**: Use `shapely` to calculate the length of each line string and sum them up.\n\nHere's the complete code:\n\n```python\nimport geopandas as gpd\nfrom pyproj import CRS\nfrom shapely.geometry import LineString\n\ndef solve(data):\n    # Define the source and target CRS\n    src_crs = CRS.from_epsg(4326)\n    tgt_crs = CRS.from_epsg(32722)\n    \n    # Reproject the data\n    data_reprojected = data.to_crs(tgt_crs)\n    \n    # Calculate the total line length\n    total_length_km = data_reprojected.length.sum() / 1000\n    \n    return total_length_km\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame with LineString geometries\n# result = solve(data)\n# print(result)\n```\n\n### Explanation:\n- **Source and Target CRS**: We define the source CRS (EPSG:4326) and the target CRS (EPSG:32722).\n- **Reprojection**: The `to_crs()` method is used to reproject the data.\n- **Length Calculation**: The `length` attribute of each geometry in the reprojected data frame gives the length of each line string. We sum these lengths and divide by 1000 to convert meters to kilometers.\n\nThis function will return the total line length in kilometers for the given GeoDataFrame."
+      },
+      {
+        "task_id": "vec_dissolve_region_03",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to get a clean DataFrame.\n\n4. **Return the result**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame with columns 'region', 'value'.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to get a clean DataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# dissolved_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input, perform the required operations, and return the dissolved GeoDataFrame."
+      },
+      {
+        "task_id": "ras_rio_window_ndvi_02",
+        "category": "raster_spectral",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (RasterioIOError): path_to_your_raster.tif: No such file or directory\nTraceback (most recent call last):\n  File \"rasterio/_base.pyx\", line 322, in rasterio._base.DatasetBase.__init__\n  File \"rasterio/_base.pyx\", line 234, in rasterio._base.open_dataset\n  File \"rasterio/_err.pyx\", line 359, in rasterio._err.exc_wrap_pointer\nrasterio._err.CPLE_OpenFailedError: path_to_your_raster.tif: No such file or directory\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 20, in <module>\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/env.py\", line 464, in wrapper\n    return f(*args, **kwds)\n           ^^^^^^^^^^^^^^^^\n  File \"/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/rasterio/__init__.py\", line 367, in open\n    dataset = DatasetReader(path, driver=driver, sharing=sharing, thread_safe=thread_safe, **kwargs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nrasterio.errors.RasterioIOError: path_to_your_raster.tif: No such file or directory\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Read the specified window from the rasterio dataset**:\n   We need to extract the specified window from the dataset.\n\n2. **Mask nodata values**:\n   Replace any pixel value that is equal to `data.nodata` with `np.nan`.\n\n3. **Compute NDVI**:\n   Calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n4. **Return the result**:\n   Return the computed NDVI as a 2D numpy array.\n\nHere's how you can implement this in Python using the `rasterio` library:\n\n```python\nimport rasterio\nimport numpy as np\n\ndef solve(data):\n    # Step 1: Read the specified window\n    window = rasterio.windows.Window(col_off=8, row_off=0, width=16, height=16)\n    red_band = data.read(3, window=window)\n    nir_band = data.read(4, window=window)\n\n    # Step 2: Mask nodata values\n    red_band[red_band == data.nodata] = np.nan\n    nir_band[nir_band == data.nodata] = np.nan\n\n    # Step 3: Compute NDVI\n    ndvi = (nir_band - red_band) / (nir_band + red_band)\n\n    return ndvi\n\n# Example usage:\nwith rasterio.open('path_to_your_raster.tif') as src:\n    data = src.read()\n    result = solve(data)\n```\n\n### Explanation:\n- **Reading the Window**: The `rasterio.windows.Window` class is used to define the window of interest.\n- **Masking Nodata**: The `== data.nodata` condition checks for nodata values and replaces them with `np.nan`.\n- **Computing NDVI**: The formula `(nir_band - red_band) / (nir_band + red_band)` computes the NDVI.\n- **Returning the Result**: The computed NDVI is returned as a 2D numpy array.\n\nThis function will correctly compute the NDVI for the specified window while handling nodata and zero-denominator cases appropriately."
+      },
+      {
+        "task_id": "sql_line_length_km",
+        "category": "postgis_sql",
+        "total_score": 0.0,
+        "format_score": 0.0,
+        "syntax_api_score": 0.0,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Missing fenced ```python ... ``` code block."
+        ],
+        "completion": "Let's approach this problem step-by-step:\n\n1. **Understand the Task**: We need to transform all rivers (represented by the geometry column specified in `geom_col`) from their current SRID to the target SRID specified in `target_srid`. Additionally, we need to compute the total length of these rivers in kilometers.\n\n2. **Identify Relevant Functions**:\n   - `ST_Transform`: This function is used to change the SRID of a geometry.\n   - `ST_Length`: This function calculates the length of a geometry in meters.\n   - To convert meters to kilometers, we divide by 1000.0.\n\n3. **Construct the SQL Query**:\n   - Use the `SELECT` statement to specify the columns we want to retrieve: `geom_col` and the transformed geometry (`ST_Transform(geom_col, target_srid)`).\n   - Use the `FROM` clause to specify the table containing the data.\n   - Use the `WHERE` clause to filter the rows where the geometry column exists.\n\nHere's how you can implement this in Python using the `geopandas` library:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Convert the data dictionary into a GeoDataFrame\n    gdf = gpd.GeoDataFrame(data)\n    \n    # Check if the 'geom_col' exists in the DataFrame\n    if 'geom_col' not in gdf.columns:\n        raise ValueError(\"The 'geom_col' key is missing in the data dictionary.\")\n    \n    # Transform the geometry column to the target SRID\n    gdf['transformed_geom'] = gdf['geom_col'].apply(lambda x: x.to_crs(data['target_srid']))\n    \n    # Compute the total length of the rivers in kilometers\n    total_length_km = gdf['transformed_geom'].length.sum() / 1000.0\n    \n    # Construct the SQL query string\n    sql_query = f\"\"\"\n    SELECT \n        geom_col,\n        ST_AsText(ST_Transform(geom_col, {data['target_srid']})) AS transformed_geom,\n        {total_length_km} AS total_length_km\n    FROM \n        {data['table']}\n    WHERE \n        geom_col IS NOT NULL;\n    \"\"\"\n    \n    return sql_query\n\n# Example usage:\ndata = {\n    'table': 'rivers',\n    'geom_col': 'geometry',\n    'target_srid': 4326\n}\n\nsql_query ="
+      },
+      {
+        "task_id": "ras_ndvi_array_02",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `numpy` for handling the arrays and `pandas` for potentially more complex data manipulation if needed.\n\n2. **Extract the arrays from the dictionary**: We will extract the 'nir', 'red', and 'nodata' arrays from the given dictionary.\n\n3. **Compute the NDVI array**: We will use element-wise operations to calculate the NDVI. If any of the conditions for masking (`nir == nodata`, `red == nodata`, or `(nir + red) == 0`) are met, we will set the corresponding elements in the NDVI array to `np.nan`.\n\n4. **Return the result**: Finally, we will return the computed NDVI array.\n\nHere is the complete solution:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the arrays from the dictionary\n    nir = data['nir']\n    red = data['red']\n    nodata = data['nodata']\n    \n    # Compute the NDVI array\n    ndvi = (nir - red) / (nir + red)\n    \n    # Mask pixels where nir == nodata, red == nodata, or (nir + red) == 0\n    mask = (nir == nodata) | (red == nodata) | ((nir + red) == 0)\n    ndvi[mask] = np.nan\n    \n    return ndvi.astype(np.float64)\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 150], [250, 350]]),\n    'nodata': 0\n}\n\nresult = solve(data)\nprint(result)\n```\n\nThis code snippet defines the `solve` function that takes a dictionary `data` as input and returns the computed NDVI array as a float64 2D numpy array, with masked values set to `np.nan`."
+      },
+      {
+        "task_id": "ras_rio_window_ndvi_03",
+        "category": "raster_spectral",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Read the specified window**: We need to extract the specified window from the raster data.\n2. **Mask nodata and zero-denominator pixels**: For each pixel in the window, we check if it is nodata or if the denominator is zero. If either condition is true, we set the corresponding value in the result array to `np.nan`.\n3. **Compute NDVI**: For each valid pixel, we compute the NDVI using the formula `(nir - red) / (nir + red)`.\n4. **Return the result**: Finally, we return the computed NDVI values as a 2D numpy array.\n\nHere's the Python code implementing these steps:\n\n```python\nimport numpy as np\nimport rasterio\n\ndef solve(data):\n    # Define the window\n    col_off = 0\n    row_off = 4\n    width = 16\n    height = 16\n    \n    # Read the specified window\n    window = rasterio.windows.Window(col_off, row_off, width, height)\n    red_band = data.read(3, window=window)\n    nir_band = data.read(4, window=window)\n    \n    # Mask nodata and zero-denominator pixels\n    mask = (red_band == data.nodata) | (nir_band == data.nodata) | (nir_band == 0)\n    ndvi = (nir_band - red_band) / (nir_band + red_band)\n    ndvi[mask] = np.nan\n    \n    return ndvi\n\n# Example usage:\n# Assuming 'data' is your rasterio dataset object\n# ndvi_result = solve(data)\n```\n\nThis function will correctly compute the NDVI for the specified window while handling nodata and zero-denominator cases appropriately."
+      },
+      {
+        "task_id": "crs_gdf_area_col_01",
+        "category": "crs_metric",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Reproject the GeoDataFrame**: We need to convert the data from EPSG:4326 to EPSG:31982.\n2. **Calculate the Area**: For each polygon, we calculate its area in square meters using the `area` attribute of the geometry column.\n3. **Add the Area Column**: We create a new column `area_m2` in the GeoDataFrame with the calculated areas.\n\nHere is the Python code to achieve this:\n\n```python\nimport geopandas as gpd\n\ndef solve(data):\n    # Step 1: Reproject the GeoDataFrame\n    reprojected_data = data.to_crs(epsg=31982)\n    \n    # Step 2: Calculate the Area\n    reprojected_data['area_m2'] = reprojected_data.geometry.area\n    \n    return reprojected_data\n\n# Example usage:\n# Assuming 'data' is your GeoDataFrame in EPSG:4326\n# result = solve(data)\n```\n\nThis function takes a GeoDataFrame `data` as input, reprojects it to EPSG:31982, calculates the area of each polygon in square meters, and returns the modified GeoDataFrame with an additional column `area_m2`."
+      },
+      {
+        "task_id": "vec_dissolve_region_04",
+        "category": "vector_ops",
+        "total_score": 0.9,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.4,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block."
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need `geopandas` for handling the GeoDataFrame and `pandas` for data manipulation.\n\n2. **Dissolve the polygons**: Use the `dissolve` method of the GeoDataFrame to group by the `region` column and sum the `value` column.\n\n3. **Reset the index**: After dissolving, we need to reset the index to get a clean DataFrame.\n\n4. **Return the result**: Finally, return the dissolved GeoDataFrame.\n\nHere is the complete code snippet:\n\n```python\nimport geopandas as gpd\nimport pandas as pd\n\ndef solve(data):\n    \"\"\"\n    Dissolves the polygons in the given GeoDataFrame by 'region' summing 'value',\n    resets the index, and returns the dissolved GeoDataFrame.\n    \n    Parameters:\n    - data (gpd.GeoDataFrame): The input GeoDataFrame with columns 'region', 'value'.\n    \n    Returns:\n    - gpd.GeoDataFrame: The dissolved GeoDataFrame with summed values and reset index.\n    \"\"\"\n    # Dissolve the polygons by 'region' summing 'value'\n    dissolved_data = data.dissolve(by='region', aggfunc='sum')\n    \n    # Reset the index to get a clean DataFrame\n    dissolved_data.reset_index(inplace=True)\n    \n    return dissolved_data\n\n# Example usage:\n# Assuming 'data' is already defined as per the problem statement\n# dissolved_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data` as input, perform the required operations, and return the dissolved GeoDataFrame."
+      },
+      {
+        "task_id": "vec_fix_invalid_gdf_05",
+        "category": "vector_ops",
+        "total_score": 0.2,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.0,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Execution failed (ImportError): cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\nTraceback (most recent call last):\n  File \"/home/marialuize/georl-tpu-verl/src/sandbox.py\", line 686, in _worker_main\n    exec(compile(code, \"<candidate>\", \"exec\"), namespace)\n  File \"<candidate>\", line 2, in <module>\nImportError: cannot import name 'make_valid' from 'shapely.geometry' (/home/marialuize/georl-tpu-verl/.venv/lib/python3.12/site-packages/shapely/geometry/__init__.py)\n"
+        ],
+        "completion": "Let's solve this problem step-by-step:\n\n1. **Import necessary libraries**: We need to import `geopandas` for handling the GeoDataFrame and `shapely.geometry` for checking and repairing geometry validity.\n\n2. **Check for invalid geometries**: Use the `is_valid` property of each geometry to identify which ones are invalid.\n\n3. **Repair invalid geometries**: For each invalid geometry, use either `make_valid()` or `buffer(0)` to repair it. Note that `make_valid()` is generally preferred as it preserves the original shape and orientation of the geometry, whereas `buffer(0)` can create new points at the boundary if the geometry is not already closed.\n\n4. **Preserve CRS and row count**: After repairing the geometries, ensure that the CRS remains unchanged and the number of rows in the GeoDataFrame does not change.\n\nHere's the complete solution:\n\n```python\nimport geopandas as gpd\nfrom shapely.geometry import make_valid\n\ndef solve(data):\n    # Check for invalid geometries\n    invalid_geometries = data[data.is_valid == False]\n    \n    # Repair invalid geometries\n    repaired_geometries = []\n    for geom in invalid_geometries.geometry:\n        try:\n            # Try making valid first\n            repaired_geom = make_valid(geom)\n        except Exception as e:\n            # If make_valid fails, buffer the geometry\n            repaired_geom = geom.buffer(0)\n        \n        # Append the repaired geometry to the list\n        repaired_geometries.append(repaired_geom)\n    \n    # Create a new GeoDataFrame with the repaired geometries\n    repaired_data = gpd.GeoDataFrame(geometry=repaired_geometries, crs=data.crs)\n    \n    return repaired_data\n\n# Example usage\n# Assuming 'data' is your GeoDataFrame\n# repaired_data = solve(data)\n```\n\nThis function will take a GeoDataFrame `data`, check for invalid geometries, repair them using `make_valid()`, and return a new GeoDataFrame with the repaired geometries. The CRS and row count of the original DataFrame are preserved."
+      },
+      {
+        "task_id": "ras_ndvi_veg_frac_01",
+        "category": "raster_spectral",
+        "total_score": 0.5,
+        "format_score": 0.0,
+        "syntax_api_score": 0.2,
+        "execution_score": 0.3,
+        "correctness_score": 0.0,
+        "passed": false,
+        "errors": [
+          "Missing or empty <think>...</think> reasoning block.",
+          "Expected value 0.584442 (\u00b10.0001), got 17.843750."
+        ],
+        "completion": "Let's approach this problem step-by-step:\n\n1. **Extract Valid Pixels**: We need to filter out the pixels where `nir` or `red` is `nodata` or `nir + red == 0`.\n\n2. **Compute NDVI**: For each valid pixel, calculate the NDVI using the formula `(nir - red) / (nir + red)`.\n\n3. **Count Valid NDVI Values Greater than 0.3**: Count how many of these calculated NDVI values are greater than 0.3.\n\n4. **Calculate Fraction**: Compute the fraction of valid pixels with `NDVI > 0.3`.\n\nHere's the corresponding Python code implementing these steps:\n\n```python\nimport numpy as np\n\ndef solve(data):\n    # Extract the required arrays\n    nir = data['nir']\n    red = data['red']\n    nodata = data['nodata']\n\n    # Step 1: Filter out invalid pixels\n    valid_indices = ~np.isnan(nir) & ~np.isnan(red) & (nir != nodata) & (red != nodata)\n    \n    # Step 2: Compute NDVI for valid pixels\n    ndvi_values = (nir[valid_indices] - red[valid_indices]) / (nir[valid_indices] + red[valid_indices])\n    \n    # Step 3: Count valid NDVI values greater than 0.3\n    count_valid_ndvi_greater_than_0_3 = np.sum(ndvi_values > 0.3)\n\n    # Step 4: Calculate the fraction\n    total_valid_pixels = len(valid_indices)\n    fraction = count_valid_ndvi_greater_than_0_3 / total_valid_pixels if total_valid_pixels else 0\n\n    return fraction\n\n# Example usage:\ndata = {\n    'nir': np.array([[100, 200], [300, 400]]),\n    'red': np.array([[50, 60], [70, 80]]),\n    'nodata': np.array([[-1, -1], [-1, -1]])\n}\n\nresult = solve(data)\nprint(result)\n```\n\n### Explanation:\n- **Filtering Invalid Pixels**:\n  - `~np.isnan(nir) & ~np.isnan(red)`: This ensures that we only consider non-NaN values.\n  - `(nir != nodata) & (red != nodata)`: This excludes any"
+      }
+    ]
+  }
+}
